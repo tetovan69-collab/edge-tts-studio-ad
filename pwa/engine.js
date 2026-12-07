@@ -1621,48 +1621,11 @@ Speech technology continues to bridge cultural and linguistic divides across the
     return out;
   }
 
-  function parseWordXmlString(xmlString) {
-    // Handles <w:t>, <w:delText>, <w:tab/>, <w:br/>, <w:cr/>, <w:tc>, <w:p>, <w:tr>
-    if (typeof DOMParser !== 'undefined') {
-      const doc = new DOMParser().parseFromString(xmlString, 'application/xml');
-      const parts = [];
-      const walk = (node, inDeleted) => {
-        if (!node) return;
-        const local = node.localName || (node.nodeName ? node.nodeName.split(':').pop() : '');
-        if (node.nodeType === 1) {
-          const nextDeleted = inDeleted || local === 'delText';
-          if (local === 'tab') {
-            parts.push(' ');
-            return;
-          }
-          if (local === 'br' || local === 'cr') {
-            parts.push('\n');
-            return;
-          }
-          if (local === 't' && !nextDeleted) {
-            parts.push(node.textContent || '');
-            return;
-          }
-          for (let i = 0; i < node.childNodes.length; i++) {
-            walk(node.childNodes[i], nextDeleted);
-          }
-          if (local === 'tc') {
-            const last = parts[parts.length - 1] || '';
-            if (last && !/\s$/.test(last)) parts.push(' ');
-          } else if (local === 'p' || local === 'tr') {
-            const last = parts[parts.length - 1] || '';
-            if (parts.length > 0 && !last.endsWith('\n')) parts.push('\n');
-          }
-        }
-      };
-      walk(doc.documentElement, false);
-      return cleanExtractedText(parts.join(''));
-    }
-    // Lightweight fallback parser for non-DOM environments
+  function parseWordXmlRegexFallback(xmlString) {
     const stripped = xmlString
-      .replace(/<w:delText[\s\S]*?<\/w:delText>/gi, '')
-      .replace(/<w:(?:br|cr)[^>]*\/>/gi, '\n')
-      .replace(/<w:tab[^>]*\/>/gi, ' ')
+      .replace(/<w:delText\b[^>]*>[\s\S]*?<\/w:delText>/gi, '')
+      .replace(/<w:(?:br|cr)\b[^>]*\/?>/gi, '\n')
+      .replace(/<w:tab\b[^>]*\/?>/gi, ' ')
       .replace(/<\/w:(?:p|tr)>/gi, '\n')
       .replace(/<\/w:tc>/gi, ' ')
       .replace(/<[^>]+>/g, '');
@@ -1676,7 +1639,61 @@ Speech technology continues to bridge cultural and linguistic divides across the
     );
   }
 
+  function parseWordXmlString(xmlString) {
+    // Handles <w:t>, <w:delText>, <w:tab/>, <w:br/>, <w:cr/>, <w:tc>, <w:p>, <w:tr>
+    if (typeof DOMParser !== 'undefined') {
+      try {
+        const doc = new DOMParser().parseFromString(xmlString, 'application/xml');
+        const hasParserError =
+          !doc ||
+          !doc.documentElement ||
+          doc.documentElement.localName === 'parsererror' ||
+          doc.getElementsByTagName('parsererror').length > 0;
+        if (!hasParserError) {
+          const parts = [];
+          const walk = (node, inDeleted) => {
+            if (!node) return;
+            const local = node.localName || (node.nodeName ? node.nodeName.split(':').pop() : '');
+            if (node.nodeType === 1) {
+              const nextDeleted = inDeleted || local === 'delText';
+              if (local === 'tab') {
+                parts.push(' ');
+                return;
+              }
+              if (local === 'br' || local === 'cr') {
+                parts.push('\n');
+                return;
+              }
+              if (local === 't' && !nextDeleted) {
+                parts.push(node.textContent || '');
+                return;
+              }
+              for (let i = 0; i < node.childNodes.length; i++) {
+                walk(node.childNodes[i], nextDeleted);
+              }
+              if (local === 'tc') {
+                const last = parts[parts.length - 1] || '';
+                if (last && !/\s$/.test(last)) parts.push(' ');
+              } else if (local === 'p' || local === 'tr') {
+                const last = parts[parts.length - 1] || '';
+                if (parts.length > 0 && !last.endsWith('\n')) parts.push('\n');
+              }
+            }
+          };
+          walk(doc.documentElement, false);
+          return cleanExtractedText(parts.join(''));
+        }
+      } catch (_e) {
+        // Fall through to regex parser
+      }
+    }
+    return parseWordXmlRegexFallback(xmlString);
+  }
+
   async function extractDocxFromBuffer(arrayBuffer) {
+    if (!arrayBuffer || arrayBuffer.byteLength < 22) {
+      throw new Error('Invalid DOCX file (too small).');
+    }
     const bytes = new Uint8Array(arrayBuffer);
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 
@@ -1693,26 +1710,66 @@ Speech technology continues to bridge cultural and linguistic divides across the
 
     const cdSize = view.getUint32(eocdOffset + 12, true);
     const cdOffset = view.getUint32(eocdOffset + 16, true);
+    if (cdOffset + 46 > bytes.length) {
+      throw new Error('Corrupt DOCX archive (invalid central directory offset).');
+    }
+    const cdEnd = Math.min(bytes.length, cdOffset + cdSize);
     const decoder = new TextDecoder('utf-8');
     let ptr = cdOffset;
 
-    while (ptr + 46 <= cdOffset + cdSize && ptr + 46 <= bytes.length) {
+    while (ptr + 46 <= cdEnd) {
       if (view.getUint32(ptr, true) !== 0x02014b50) break;
+      const flags = view.getUint16(ptr + 8, true);
       const method = view.getUint16(ptr + 10, true);
-      const compSize = view.getUint32(ptr + 20, true);
+      let compSize = view.getUint32(ptr + 20, true);
+      let uncompSize = view.getUint32(ptr + 24, true);
       const nameLen = view.getUint16(ptr + 28, true);
       const extraLen = view.getUint16(ptr + 30, true);
       const commentLen = view.getUint16(ptr + 32, true);
-      const localHeaderOffset = view.getUint32(ptr + 42, true);
+      let localHeaderOffset = view.getUint32(ptr + 42, true);
+
+      if (ptr + 46 + nameLen > bytes.length) break;
       const fileName = decoder.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen)).replace(/\\/g, '/');
 
       if (fileName.toLowerCase() === 'word/document.xml') {
-        if (view.getUint32(localHeaderOffset, true) !== 0x04034b50) {
+        if ((flags & 0x1) !== 0) {
+          throw new Error('Encrypted DOCX files are not supported.');
+        }
+        // Zip64 extended info fallback if 0xFFFFFFFF sentinels are used
+        if (compSize === 0xffffffff || uncompSize === 0xffffffff || localHeaderOffset === 0xffffffff) {
+          let exPtr = ptr + 46 + nameLen;
+          const exEnd = Math.min(bytes.length, exPtr + extraLen);
+          while (exPtr + 4 <= exEnd) {
+            const headerId = view.getUint16(exPtr, true);
+            const dataSize = view.getUint16(exPtr + 2, true);
+            if (headerId === 0x0001) {
+              let fieldPtr = exPtr + 4;
+              if (uncompSize === 0xffffffff && fieldPtr + 8 <= exPtr + 4 + dataSize) {
+                uncompSize = Number(view.getBigUint64(fieldPtr, true));
+                fieldPtr += 8;
+              }
+              if (compSize === 0xffffffff && fieldPtr + 8 <= exPtr + 4 + dataSize) {
+                compSize = Number(view.getBigUint64(fieldPtr, true));
+                fieldPtr += 8;
+              }
+              if (localHeaderOffset === 0xffffffff && fieldPtr + 8 <= exPtr + 4 + dataSize) {
+                localHeaderOffset = Number(view.getBigUint64(fieldPtr, true));
+              }
+              break;
+            }
+            exPtr += 4 + dataSize;
+          }
+        }
+
+        if (localHeaderOffset + 30 > bytes.length || view.getUint32(localHeaderOffset, true) !== 0x04034b50) {
           throw new Error('Corrupt DOCX local file header.');
         }
         const lNameLen = view.getUint16(localHeaderOffset + 26, true);
         const lExtraLen = view.getUint16(localHeaderOffset + 28, true);
         const dataStart = localHeaderOffset + 30 + lNameLen + lExtraLen;
+        if (dataStart < 0 || dataStart + compSize > bytes.length) {
+          throw new Error('Corrupt DOCX entry bounds.');
+        }
         const compressedSlice = bytes.subarray(dataStart, dataStart + compSize);
 
         let xmlBytes;
@@ -1724,8 +1781,8 @@ Speech technology continues to bridge cultural and linguistic divides across the
           }
           const ds = new DecompressionStream('deflate-raw');
           const writer = ds.writable.getWriter();
-          writer.write(compressedSlice);
-          writer.close();
+          await writer.write(compressedSlice);
+          await writer.close();
           const decompressedBuf = await new Response(ds.readable).arrayBuffer();
           xmlBytes = new Uint8Array(decompressedBuf);
         } else {
@@ -1739,6 +1796,143 @@ Speech technology continues to bridge cultural and linguistic divides across the
     }
 
     throw new Error('Could not find word/document.xml inside DOCX.');
+  }
+
+  // -------------------- Pure-JS Offline PDF Fallback Extractor --------------------
+  function decodePdfLiteralString(raw) {
+    let out = '';
+    for (let i = 0; i < raw.length; i++) {
+      const ch = raw[i];
+      if (ch === '\\' && i + 1 < raw.length) {
+        const next = raw[i + 1];
+        if (next === 'n') { out += '\n'; i++; }
+        else if (next === 'r') { out += '\r'; i++; }
+        else if (next === 't') { out += '\t'; i++; }
+        else if (next === 'b') { out += '\b'; i++; }
+        else if (next === 'f') { out += '\f'; i++; }
+        else if (next === '(' || next === ')' || next === '\\') { out += next; i++; }
+        else if (/[0-7]/.test(next)) {
+          const octMatch = raw.slice(i + 1, i + 4).match(/^[0-7]{1,3}/);
+          if (octMatch) {
+            out += String.fromCharCode(parseInt(octMatch[0], 8));
+            i += octMatch[0].length;
+          }
+        } else if (next === '\r' || next === '\n') {
+          i++;
+        } else {
+          out += next;
+          i++;
+        }
+      } else {
+        out += ch;
+      }
+    }
+    return out;
+  }
+
+  function decodePdfHexString(hex) {
+    const clean = hex.replace(/\s+/g, '');
+    if (clean.length < 2) return '';
+    if (/^feff/i.test(clean)) {
+      let out = '';
+      for (let i = 4; i + 3 < clean.length; i += 4) {
+        out += String.fromCharCode(parseInt(clean.slice(i, i + 4), 16));
+      }
+      return out;
+    }
+    let out = '';
+    for (let i = 0; i + 1 < clean.length; i += 2) {
+      const code = parseInt(clean.slice(i, i + 2), 16);
+      if (code >= 32 && code !== 127) out += String.fromCharCode(code);
+    }
+    return out;
+  }
+
+  function extractTextOperatorsFromPdfStream(streamText) {
+    const chunks = [];
+    const btBlocks = streamText.match(/BT[\s\S]*?ET/g) || [];
+    for (const block of btBlocks) {
+      let lineBuf = '';
+      const opRegex = /(\((?:\\.|[^\\()])*\)|<[0-9a-fA-F\s]+>|\[(?:\\.|[^\[\]])*\])\s*(?:Tj|TJ|'|")/g;
+      let m;
+      while ((m = opRegex.exec(block)) !== null) {
+        const operand = m[1];
+        if (operand.startsWith('(')) {
+          lineBuf += decodePdfLiteralString(operand.slice(1, -1));
+        } else if (operand.startsWith('<')) {
+          lineBuf += decodePdfHexString(operand.slice(1, -1));
+        } else if (operand.startsWith('[')) {
+          const innerRegex = /(\((?:\\.|[^\\()])*\)|<[0-9a-fA-F\s]+>)/g;
+          let im;
+          while ((im = innerRegex.exec(operand)) !== null) {
+            const part = im[1];
+            if (part.startsWith('(')) lineBuf += decodePdfLiteralString(part.slice(1, -1));
+            else if (part.startsWith('<')) lineBuf += decodePdfHexString(part.slice(1, -1));
+          }
+        }
+      }
+      if (lineBuf.trim()) chunks.push(lineBuf.trim());
+    }
+    return chunks.join('\n');
+  }
+
+  async function extractPdfTextFallback(arrayBuffer) {
+    if (!arrayBuffer || arrayBuffer.byteLength === 0) return '';
+    const bytes = new Uint8Array(arrayBuffer);
+    const latinDecoder = new TextDecoder('latin1');
+    const rawStr = latinDecoder.decode(bytes);
+    if (/\/Encrypt\b/.test(rawStr)) {
+      throw new Error('ENCRYPTED_PDF');
+    }
+
+    const collected = [];
+    let searchPos = 0;
+    while (searchPos < rawStr.length) {
+      const streamIdx = rawStr.indexOf('stream', searchPos);
+      if (streamIdx === -1) break;
+      const dictStart = Math.max(0, streamIdx - 320);
+      const dictSnippet = rawStr.slice(dictStart, streamIdx);
+      let dataStart = streamIdx + 6;
+      if (rawStr[dataStart] === '\r' && rawStr[dataStart + 1] === '\n') dataStart += 2;
+      else if (rawStr[dataStart] === '\n' || rawStr[dataStart] === '\r') dataStart += 1;
+
+      const endIdx = rawStr.indexOf('endstream', dataStart);
+      if (endIdx === -1) break;
+
+      let dataEnd = endIdx;
+      if (dataEnd > dataStart && rawStr[dataEnd - 1] === '\n') dataEnd--;
+      if (dataEnd > dataStart && rawStr[dataEnd - 1] === '\r') dataEnd--;
+
+      const isFlate = /\/FlateDecode\b/.test(dictSnippet);
+      const slice = bytes.subarray(dataStart, dataEnd);
+      let decodedText = '';
+
+      if (!isFlate) {
+        decodedText = rawStr.slice(dataStart, dataEnd);
+      } else if (typeof DecompressionStream !== 'undefined' && slice.length > 2 && slice.length < 4 * 1024 * 1024) {
+        for (const fmt of ['deflate', 'deflate-raw']) {
+          try {
+            const ds = new DecompressionStream(fmt);
+            const writer = ds.writable.getWriter();
+            await writer.write(slice);
+            await writer.close();
+            const buf = await new Response(ds.readable).arrayBuffer();
+            decodedText = latinDecoder.decode(new Uint8Array(buf));
+            break;
+          } catch (_e) {
+            // Try next format
+          }
+        }
+      }
+
+      if (decodedText && decodedText.includes('BT')) {
+        const txt = extractTextOperatorsFromPdfStream(decodedText);
+        if (txt) collected.push(txt);
+      }
+      searchPos = endIdx + 9;
+    }
+
+    return cleanExtractedText(collected.join('\n\n'));
   }
 
   return {
@@ -1764,6 +1958,7 @@ Speech technology continues to bridge cultural and linguistic divides across the
     SubtitleGenerator,
     cleanExtractedText,
     extractDocxFromBuffer,
-    parseWordXmlString
+    parseWordXmlString,
+    extractPdfTextFallback
   };
 });

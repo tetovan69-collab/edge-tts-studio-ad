@@ -34,15 +34,31 @@
     return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
   };
 
+  const ICONS = {
+    play: '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>',
+    pause: '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>',
+    stop: '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 6h12v12H6z"/></svg>',
+    mic: '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 18h2V6H7v12zm4 4h2V2h-2v20zm-8-8h2v-4H3v4zm12 4h2V6h-2v12zm4-8v4h2v-4h-2z"/></svg>',
+    volUp: '<svg class="ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0014 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>',
+    volOff: '<svg class="ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.5 12A4.5 4.5 0 0014 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.796 8.796 0 0021 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 003.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>',
+    sun: '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z"/></svg>',
+    moon: '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.34 2.02C6.59 1.82 2 6.42 2 12c0 5.52 4.48 10 10 10 3.71 0 6.93-2.02 8.66-5.02-7.51-.25-12.09-8.43-8.32-14.96z"/></svg>',
+    wifiOn: '<svg class="ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3a4.237 4.237 0 00-6 0zm-4-4l2 2a7.074 7.074 0 0110 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>',
+    wifiOff: '<svg class="ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.64 7c-.45-.34-4.93-4-11.64-4-1.5 0-2.89.19-4.15.48L18.18 13.8 23.64 7zm-6.6 8.22L3.27 1.44 2 2.72l2.05 2.06C1.91 5.76.59 6.82.36 7l11.63 14.49.01.01.01-.01 3.9-4.86 3.32 3.32 1.27-1.27-3.46-3.46z"/></svg>'
+  };
+
   const appState = {
     prefs: Store.loadPreferences(),
     activeTab: 'studio',
     text: Engine.PresetsCatalog[0].content,
+    importedFileName: null,
     directionMode: Engine.TextDirectionMode.AUTO,
     isOnline: typeof navigator !== 'undefined' ? navigator.onLine !== false : true,
     tashkeelUndoText: null,
     lastTashkeelResultText: null,
     isTashkeeling: false,
+    isImportingDoc: false,
+    isScanningOcr: false,
     isGenerating: false,
     abortController: null,
     preview: null,
@@ -76,7 +92,7 @@
   const player = new AudioMod.StudioAudioPlayerController((ps) => renderPlayerState(ps));
 
   function renderPlayerState(ps) {
-    $('btnPlayPause').textContent = ps.isPlaying ? '⏸' : '▶';
+    $('playPauseIconHost').innerHTML = ps.isPlaying ? ICONS.pause : ICONS.play;
     $('playerCurrentTime').textContent = formatMmSs(ps.currentPositionMs);
     $('playerTotalTime').textContent = formatMmSs(ps.durationMs);
     const scrubber = $('playerScrubber');
@@ -85,7 +101,7 @@
     } else {
       scrubber.value = '0';
     }
-    $('btnMuteToggle').textContent = ps.isMuted || ps.volume === 0 ? '🔇' : '🔊';
+    $('btnMuteToggle').innerHTML = ps.isMuted || ps.volume === 0 ? ICONS.volOff : ICONS.volUp;
     $('playerVolumeSlider').value = String(Math.round(ps.volume * 100));
 
     document.querySelectorAll('#speedPillsRow .speed-pill').forEach((btn) => {
@@ -124,7 +140,7 @@
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     document.documentElement.setAttribute('data-theme', appState.prefs.theme === 'light' ? 'light' : 'dark');
-    $('themeIconGlyph').textContent = appState.prefs.theme === 'light' ? '🌙' : '☀️';
+    $('themeIconGlyph').innerHTML = appState.prefs.theme === 'light' ? ICONS.moon : ICONS.sun;
 
     document.querySelectorAll('[data-i18n]').forEach((el) => {
       const key = el.getAttribute('data-i18n');
@@ -139,18 +155,21 @@
       `${appState.prefs.ratePercent >= 0 ? '+' : ''}${appState.prefs.ratePercent}%`
     );
     $('bgmVolumeLabel').textContent = t(lang, 'bgmVolumeFmt', appState.prefs.bgmVolumePercent);
-    $('btnMixBgmNow').textContent = `🎛️ ${t(lang, 'bgmMixBtnFmt', appState.prefs.bgmVolumePercent)}`;
+    $('mixBgmBtnText').textContent = t(lang, 'bgmMixBtnFmt', appState.prefs.bgmVolumePercent);
     $('maxSilenceLabel').textContent = t(
       lang,
       'maxSilenceLabelFmt',
       (appState.prefs.maxSilenceMs / 1000).toFixed(2)
     );
+    if (!appState.isGenerating) {
+      $('generateCtaIcon').innerHTML = ICONS.mic;
+    }
     renderOnlineState();
     renderSfxChips();
     refreshTextAndPreview();
     renderInspector();
     renderSavedJobs();
-    if (appState.diagnosticReport) renderDiagnosticsReport();
+    renderDiagnosticsReport();
   }
 
   function renderOnlineState() {
@@ -164,7 +183,7 @@
 
     const strip = $('tipsNetStrip');
     strip.className = `status-strip ${online ? 'status-strip-online' : 'status-strip-offline'}`;
-    $('tipsNetIcon').textContent = online ? '🌐' : '📵';
+    $('tipsNetIcon').innerHTML = online ? ICONS.wifiOn : ICONS.wifiOff;
     $('tipsNetText').textContent = t(lang, online ? 'tipsInternetOnline' : 'tipsInternetOffline');
   }
 
@@ -179,7 +198,7 @@
       btn.className = 'sfx-tag-chip';
       const tagText = isAr ? preset.primaryTag : preset.englishTag;
       const labelText = isAr ? preset.labelAr : preset.labelEn;
-      btn.textContent = `+ ${labelText}`;
+      btn.textContent = `+ ${labelText} ${tagText}`;
       btn.title = tagText;
       btn.addEventListener('click', () => insertTextAtCursor(tagText));
       row.appendChild(btn);
@@ -240,13 +259,35 @@
       $('tipsLongTitle').textContent = t(lang, 'tipsLongWarningTitle', stats.estimatedPages);
       $('tipsLongDesc').textContent = t(lang, 'tipsLongWarningBody', stats.recommendedStages);
     }
+
+    const collapsedWarn = $('tipsCollapsedWarning');
+    const showCollapsedWarn = !appState.prefs.tipsBannerExpanded && stats.exceedsRecommendedPages;
+    collapsedWarn.classList.toggle('hidden', !showCollapsedWarn);
+    if (showCollapsedWarn) {
+      $('tipsCollapsedWarningText').textContent = t(
+        lang,
+        'tipsLongWarningCompact',
+        stats.estimatedPages,
+        stats.recommendedStages
+      );
+    }
+
+    const filePill = $('importedFilePill');
+    if (appState.importedFileName) {
+      filePill.classList.remove('hidden');
+      $('importedFileNameText').textContent = t(lang, 'importedFileBadgeFmt', appState.importedFileName);
+    } else {
+      filePill.classList.add('hidden');
+    }
   }
 
   // -------------------- Settings UI Sync --------------------
   function syncSettingsUi() {
     const p = appState.prefs;
     $('tipsBody').classList.toggle('hidden', !p.tipsBannerExpanded);
-    $('tipsChevron').textContent = p.tipsBannerExpanded ? '▾' : '▸';
+    $('tipsChevron').classList.toggle('rotated', Boolean(p.tipsBannerExpanded));
+    $('btnToggleTips').setAttribute('aria-expanded', p.tipsBannerExpanded ? 'true' : 'false');
+    refreshTextAndPreview();
 
     document.querySelectorAll('#engineSelectorList [data-engine]').forEach((b) => {
       b.classList.toggle('active', b.dataset.engine === p.enginePreference);
@@ -292,10 +333,11 @@
     });
 
     // BGM & Custom SFX labels
+    const canMixCurrent = Boolean(appState.currentResult && (appState.currentResult.dryPcm || appState.currentResult.finalBlob));
     if (p.bgmTrackName && appState.bgmBlob) {
-      $('bgmTrackLabel').textContent = `🎵 ${p.bgmTrackName}`;
+      $('bgmTrackLabel').textContent = p.bgmTrackName;
       $('btnClearBgm').classList.remove('hidden');
-      $('btnMixBgmNow').classList.toggle('hidden', !(appState.currentResult && appState.currentResult.dryPcm));
+      $('btnMixBgmNow').classList.toggle('hidden', !canMixCurrent);
     } else {
       $('bgmTrackLabel').textContent = t(p.uiLang, 'bgmNoTrack');
       $('btnClearBgm').classList.add('hidden');
@@ -303,7 +345,7 @@
     }
     $('bgmVolumeSlider').value = String(p.bgmVolumePercent);
     $('bgmVolumeLabel').textContent = t(p.uiLang, 'bgmVolumeFmt', p.bgmVolumePercent);
-    $('btnMixBgmNow').textContent = `🎛️ ${t(p.uiLang, 'bgmMixBtnFmt', p.bgmVolumePercent)}`;
+    $('mixBgmBtnText').textContent = t(p.uiLang, 'bgmMixBtnFmt', p.bgmVolumePercent);
 
     if (p.customSfxName && appState.customSfxBlob) {
       $('customSfxNameLabel').textContent = t(p.uiLang, 'sfxCustomBound', p.customSfxName);
@@ -362,6 +404,8 @@
     $('tashkeelErrorBanner').classList.add('hidden');
     $('tashkeelProgressWrap').classList.remove('hidden');
     $('btnAutoTashkeel').disabled = true;
+    $('tashkeelBtnSpinner').classList.remove('hidden');
+    $('tashkeelBtnIcon').classList.add('hidden');
 
     try {
       const res = await Engine.ArabicTashkeelProcessor.diacritizeWithSmartRouting(raw, {
@@ -391,87 +435,188 @@
     } finally {
       appState.isTashkeeling = false;
       $('btnAutoTashkeel').disabled = false;
+      $('tashkeelBtnSpinner').classList.add('hidden');
+      $('tashkeelBtnIcon').classList.remove('hidden');
       setTimeout(() => $('tashkeelProgressWrap').classList.add('hidden'), 600);
     }
   }
 
   // -------------------- Document Import & Image OCR --------------------
+  function setDocImportProgress(visible, pct = 0, label = '') {
+    const wrap = $('docImportProgressWrap');
+    wrap.classList.toggle('hidden', !visible);
+    $('docImportProgressBar').style.width = `${Math.max(0, Math.min(100, pct))}%`;
+    $('docImportProgressLabel').textContent = label || `${Math.round(pct)}%`;
+  }
+
   async function handleDocumentImport(file) {
-    if (!file) return;
+    if (!file || appState.isImportingDoc) return;
+    const lang = appState.prefs.uiLang;
     const name = file.name || 'document';
     const ext = name.split('.').pop().toLowerCase();
+
+    appState.isImportingDoc = true;
+    $('btnImportFile').disabled = true;
+    $('importBtnSpinner').classList.remove('hidden');
+    $('importBtnIcon').classList.add('hidden');
+    $('importBtnLabel').textContent = t(lang, 'importingLabel');
+    setDocImportProgress(true, 18, name);
+
     try {
       let extracted = '';
       if (ext === 'docx') {
         const buf = await file.arrayBuffer();
+        setDocImportProgress(true, 60, 'DOCX');
         extracted = await Engine.extractDocxFromBuffer(buf);
       } else if (ext === 'pdf') {
+        const ab = await file.arrayBuffer();
+        setDocImportProgress(true, 30, 'PDF');
+        let usedPdfJs = false;
         if (appState.isOnline && typeof window.pdfjsLib === 'undefined') {
-          showToast(appState.prefs.uiLang === 'ar' ? 'جارٍ تحميل قارئ PDF...' : 'Loading PDF extractor...');
-          await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+          try {
+            await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+          } catch (_) {
+            // Fall through to pure-JS PDF fallback
+          }
         }
         if (window.pdfjsLib) {
-          window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-            'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-          const ab = await file.arrayBuffer();
-          const doc = await window.pdfjsLib.getDocument({ data: ab }).promise;
-          const pages = [];
-          for (let p = 1; p <= doc.numPages; p++) {
-            const page = await doc.getPage(p);
-            const tc = await page.getTextContent();
-            pages.push(tc.items.map((it) => it.str).join(' '));
+          try {
+            usedPdfJs = true;
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+              'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            const doc = await window.pdfjsLib.getDocument({
+              data: ab.slice(0),
+              cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/',
+              cMapPacked: true
+            }).promise;
+            const pages = [];
+            for (let p = 1; p <= doc.numPages; p++) {
+              const page = await doc.getPage(p);
+              const tc = await page.getTextContent();
+              pages.push(tc.items.map((it) => it.str).join(' '));
+              setDocImportProgress(true, 30 + Math.round((p / doc.numPages) * 65), `${p}/${doc.numPages}`);
+            }
+            extracted = Engine.cleanExtractedText(pages.join('\n\n'));
+          } catch (pdfErr) {
+            if (pdfErr && (pdfErr.name === 'PasswordException' || /password/i.test(pdfErr.message || ''))) {
+              throw new Error(t(lang, 'pdfEncryptedErr'));
+            }
+            usedPdfJs = false;
           }
-          extracted = Engine.cleanExtractedText(pages.join('\n\n'));
-        } else {
-          throw new Error(appState.prefs.uiLang === 'ar' ? 'استخراج PDF يتطلب اتصالاً بالإنترنت.' : 'PDF extraction requires an active internet connection.');
+        }
+        if (!usedPdfJs) {
+          setDocImportProgress(true, 65, 'PDF Local');
+          try {
+            extracted = await Engine.extractPdfTextFallback(ab);
+          } catch (fbErr) {
+            if (fbErr && fbErr.message === 'ENCRYPTED_PDF') {
+              throw new Error(t(lang, 'pdfEncryptedErr'));
+            }
+            throw fbErr;
+          }
+        }
+        if (!extracted) {
+          throw new Error(t(lang, 'pdfEmptyScanHint'));
         }
       } else {
         extracted = Engine.cleanExtractedText(await file.text());
       }
-      if (!extracted) throw new Error(appState.prefs.uiLang === 'ar' ? 'الملف فارغ أو لا يحتوي على نص.' : 'Selected file contained no extractable text.');
+
+      if (!extracted) {
+        throw new Error(lang === 'ar' ? 'الملف فارغ أو لا يحتوي على نص.' : 'Selected file contained no extractable text.');
+      }
+
+      appState.importedFileName = name;
+      appState.tashkeelUndoText = null;
+      $('btnUndoTashkeel').classList.add('hidden');
       $('manuscriptInput').value = extracted;
       onManuscriptChanged(extracted);
+      setDocImportProgress(true, 100, '100%');
       showToast(`${name} (${extracted.length} chars)`);
     } catch (err) {
       showToast(err.message || 'Import failed');
+    } finally {
+      appState.isImportingDoc = false;
+      $('btnImportFile').disabled = false;
+      $('importBtnSpinner').classList.add('hidden');
+      $('importBtnIcon').classList.remove('hidden');
+      $('importBtnLabel').textContent = t(appState.prefs.uiLang, 'importBtn');
+      setTimeout(() => setDocImportProgress(false), 500);
     }
   }
 
   async function handleOcrImage(file) {
-    if (!file) return;
+    if (!file || appState.isScanningOcr) return;
+    const lang = appState.prefs.uiLang;
+
+    appState.isScanningOcr = true;
+    $('btnScanOcr').disabled = true;
+    $('ocrBtnSpinner').classList.remove('hidden');
+    $('ocrBtnIcon').classList.add('hidden');
+    $('ocrBtnLabel').textContent = t(lang, 'scanningOcrLabel');
+    setDocImportProgress(true, 15, 'OCR');
+
     try {
       let recognized = '';
       // Tier 1: Native Chrome/Android Shape Detection TextDetector API if available
       if (typeof window.TextDetector === 'function') {
+        let bmp = null;
         try {
           const detector = new window.TextDetector();
-          const bmp = await createImageBitmap(file);
+          bmp = await createImageBitmap(file);
           const blocks = await detector.detect(bmp);
           recognized = blocks.map((b) => b.rawValue).join('\n').trim();
         } catch (_) {
           recognized = '';
+        } finally {
+          if (bmp && typeof bmp.close === 'function') {
+            try { bmp.close(); } catch (_) {}
+          }
         }
       }
+
       // Tier 2: Tesseract.js when online
       if (!recognized) {
         if (!appState.isOnline) {
-          throw new Error(appState.prefs.uiLang === 'ar' ? 'المسح الضوئي يحتاج اتصالاً بالإنترنت أو محرك متصفح مدعوم.' : 'OCR requires internet connection for Tesseract engine.');
+          throw new Error(lang === 'ar' ? 'المسح الضوئي يحتاج اتصالاً بالإنترنت أو محرك متصفح مدعوم.' : 'OCR requires internet connection for Tesseract engine.');
         }
-        showToast(appState.prefs.uiLang === 'ar' ? 'جارٍ مسح الصورة ضوئياً (عربي + إنجليزي)...' : 'Scanning image (OCR ARA + ENG)...');
         if (typeof window.Tesseract === 'undefined') {
+          setDocImportProgress(true, 25, 'Tesseract');
           await loadScriptOnce('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
         }
-        const res = await window.Tesseract.recognize(file, 'ara+eng');
+        const res = await window.Tesseract.recognize(file, 'ara+eng', {
+          logger: (m) => {
+            if (m && typeof m.progress === 'number') {
+              const pct = Math.round(25 + m.progress * 75);
+              setDocImportProgress(true, pct, `${pct}%`);
+            }
+          }
+        });
         recognized = (res && res.data && res.data.text ? res.data.text : '').trim();
       }
-      if (!recognized) throw new Error(appState.prefs.uiLang === 'ar' ? 'لم يتم اكتشاف نص داخل الصورة.' : 'No text detected in image.');
+
+      if (!recognized) {
+        throw new Error(lang === 'ar' ? 'لم يتم اكتشاف نص داخل الصورة.' : 'No text detected in image.');
+      }
+
       const cur = $('manuscriptInput').value.trim();
       const updated = !cur || cur === Engine.PresetsCatalog[0].content ? recognized : `${cur}\n\n${recognized}`;
+      appState.importedFileName = file.name || 'OCR Scan';
+      appState.tashkeelUndoText = null;
+      $('btnUndoTashkeel').classList.add('hidden');
       $('manuscriptInput').value = updated;
       onManuscriptChanged(updated);
-      showToast(appState.prefs.uiLang === 'ar' ? `تم استخراج ${recognized.length} حرفاً` : `Scanned ${recognized.length} characters`);
+      setDocImportProgress(true, 100, '100%');
+      showToast(lang === 'ar' ? `تم استخراج ${recognized.length} حرفاً` : `Scanned ${recognized.length} characters`);
     } catch (err) {
       showToast(err.message || 'OCR failed');
+    } finally {
+      appState.isScanningOcr = false;
+      $('btnScanOcr').disabled = false;
+      $('ocrBtnSpinner').classList.add('hidden');
+      $('ocrBtnIcon').classList.remove('hidden');
+      $('ocrBtnLabel').textContent = t(appState.prefs.uiLang, 'scanBtn');
+      setTimeout(() => setDocImportProgress(false), 500);
     }
   }
 
@@ -494,6 +639,9 @@
       return;
     }
 
+    // Unlock SpeechSynthesis & AudioContext synchronously inside click user-gesture
+    AudioMod.unlockSpeechSynthesis();
+
     if (appState.prefs.autoTashkeelBeforeTts && Engine.ArabicTashkeelProcessor.containsArabic(appState.text) && appState.text !== appState.lastTashkeelResultText) {
       await runAutoTashkeel({ silentIfNoArabic: true });
     }
@@ -510,7 +658,7 @@
     appState.isGenerating = true;
     appState.abortController = new AbortController();
     $('btnGenerateMain').classList.add('cancelling');
-    $('generateCtaIcon').textContent = '⏹️';
+    $('generateCtaIcon').innerHTML = ICONS.stop;
     $('generateCtaText').textContent = t(appState.prefs.uiLang, 'cancelCta');
 
     const progressCard = $('progressCard');
@@ -599,7 +747,7 @@
           elapsedSeconds: 0.2,
           wordsProcessed: stats.words,
           charsProcessed: stats.chars,
-          engineUsed: 'Browser Neural + Phonetic Fallback',
+          engineUsed: 'Browser Bilingual Web Speech (Auto ar-SA/ar-EG & en-US)',
           hasBackgroundMusicMix: false,
           subtitleCues: cues,
           srtContent: Engine.SubtitleGenerator.toSrtContent(cues)
@@ -607,7 +755,9 @@
         $('playerReadyTitle').textContent = t(appState.prefs.uiLang, 'playerReadyLive');
         renderProgress({
           stage: 'completed',
-          label: 'Browser Neural Playback Active (Tip: Set Edge Proxy URL for WAV file export when CORS blocks Cloud TTS)',
+          label: appState.prefs.uiLang === 'ar'
+            ? 'تشغيل النطق المباشر التلقائي نشط (العربية ar-SA/ar-EG والإنجليزية en-US)'
+            : 'Browser Bilingual Playback Active (Auto-detected ar-SA/ar-EG & en-US)',
           percent: 100,
           elapsedSeconds: 0.2,
           chunkStates: playable.map((s) => ({
@@ -652,7 +802,7 @@
       appState.isGenerating = false;
       appState.abortController = null;
       $('btnGenerateMain').classList.remove('cancelling');
-      $('generateCtaIcon').textContent = '🎙️';
+      $('generateCtaIcon').innerHTML = ICONS.mic;
       $('generateCtaText').textContent = t(appState.prefs.uiLang, 'generateCta');
       $('progressSpinner').classList.add('hidden');
       $('btnProgressCancel').classList.add('hidden');
@@ -673,7 +823,15 @@
 
   async function reapplyBgmAndMasteringOnBuffer() {
     const cur = appState.currentResult;
-    if (!cur || !cur.dryPcm) return;
+    if (!cur) return;
+    if (!cur.dryPcm && cur.finalBlob) {
+      try {
+        cur.dryPcm = await AudioMod.decodeAudioBlobToPcm16(cur.finalBlob, AudioMod.DEFAULT_SAMPLE_RATE);
+      } catch (_) {
+        return;
+      }
+    }
+    if (!cur.dryPcm) return;
     try {
       let bgmPcm = null;
       if (appState.bgmBlob && appState.prefs.bgmVolumePercent > 0) {
@@ -841,32 +999,84 @@
   }
 
   // -------------------- History Tab (Saved Synthesis Jobs) --------------------
+  function replaySavedTextLive(job) {
+    AudioMod.unlockSpeechSynthesis();
+    const fullText = job.fullText || '';
+    const preview = Engine.BilingualSegmenter.buildPreview(
+      fullText,
+      job.modeKey || appState.prefs.mode,
+      job.pacingKey || appState.prefs.pacing,
+      job.arabicVoice || appState.prefs.arabicVoice,
+      job.englishVoice || appState.prefs.englishVoice
+    );
+    const playable = preview.segments.filter((s) => s.isPlayableAudio);
+    if (!playable.length) return;
+    player.loadLiveSpeechSegments(
+      playable,
+      {
+        mode: job.modeKey || appState.prefs.mode,
+        pacing: job.pacingKey || appState.prefs.pacing,
+        arabicVoice: job.arabicVoice || appState.prefs.arabicVoice,
+        englishVoice: job.englishVoice || appState.prefs.englishVoice,
+        ratePercent: job.ratePercent != null ? job.ratePercent : appState.prefs.ratePercent
+      },
+      appState.customSfxBlob,
+      true
+    );
+    const estDur = Math.max(1, player.state.durationMs / 1000);
+    appState.currentResult = {
+      jobId: job.jobId,
+      mode: 'live',
+      dryPcm: null,
+      finalBlob: null,
+      fileSizeBytes: 0,
+      durationSeconds: estDur,
+      totalChunks: playable.length,
+      elapsedSeconds: 0,
+      wordsProcessed: fullText.trim().split(/\s+/).filter(Boolean).length,
+      engineUsed: job.engineUsed || 'Browser Neural + Phonetic',
+      srtContent: job.srtContent
+    };
+    $('playerReadyTitle').textContent = t(appState.prefs.uiLang, 'playerReadyLive');
+    showLoadedResultInPlayer(appState.currentResult);
+    syncSettingsUi();
+    renderSavedJobs();
+    switchTab('studio');
+  }
+
   function renderSavedJobs() {
     const list = $('savedJobsContainer');
     const lang = appState.prefs.uiLang;
     if (!appState.savedJobs.length) {
-      list.innerHTML = `<div style="text-align:center;padding:24px;"><h3>${esc(t(lang, 'historyEmptyTitle'))}</h3><p class="subtext-xs">${esc(t(lang, 'historyEmptySub'))}</p></div>`;
+      list.innerHTML = `<div style="text-align:center;padding:28px 16px;"><h3>${esc(t(lang, 'historyEmptyTitle'))}</h3><p class="subtext-xs">${esc(t(lang, 'historyEmptySub'))}</p></div>`;
       return;
     }
 
+    const activeJobId = appState.currentResult ? appState.currentResult.jobId : null;
     list.innerHTML = appState.savedJobs
       .map((job) => {
         const dt = new Date(job.updatedAt || job.createdAt).toLocaleString();
         const hasBlob = Boolean(job.audioBlob);
-        return `<div class="job-card" data-job-id="${esc(job.jobId)}">
+        const canLiveReplay = !hasBlob && job.status === 'COMPLETED' && Boolean(job.fullText && job.fullText.trim());
+        const isActive = activeJobId === job.jobId;
+        return `<div class="job-card ${isActive ? 'active-job' : ''}" data-job-id="${esc(job.jobId)}">
           <div class="card-header-row">
-            <span class="mono-pill">${esc(job.status)}</span>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="mono-pill">${esc(job.status)}</span>
+              ${isActive ? `<span class="mono-pill" style="background:var(--secondary-container);color:var(--on-secondary-container);">${esc(t(lang, 'activeJobBadge'))}</span>` : ''}
+            </div>
             <span class="subtext-xs mono-text">${esc(dt)}</span>
           </div>
           <div dir="auto" style="font-size:0.86rem;">${esc(job.textPreview)}</div>
           <div class="subtext-xs mono-text">${esc(job.engineUsed || '')} · ${job.completedChunks}/${job.totalChunks} chunks · ${formatMmSs((job.durationSeconds || 0) * 1000)} · ${formatBytes(job.fileSizeBytes)}</div>
           <div class="job-actions-row">
-            ${hasBlob ? `<button type="button" class="chip-btn chip-btn-primary" data-job-act="play">▶ ${esc(t(lang, 'actionPlay'))}</button>` : ''}
-            ${hasBlob ? `<button type="button" class="chip-btn" data-job-act="save">💾 ${esc(t(lang, 'playerSaveBtn'))}</button>` : ''}
-            ${job.srtContent ? `<button type="button" class="chip-btn" data-job-act="srt">💬 SRT</button>` : ''}
-            <button type="button" class="chip-btn" data-job-act="load">📝 ${esc(t(lang, 'actionLoadText'))}</button>
-            ${job.canResume ? `<button type="button" class="chip-btn" data-job-act="resume">⏯ ${esc(t(lang, 'actionResume'))}</button>` : ''}
-            <button type="button" class="chip-btn chip-btn-danger" data-job-act="delete">🗑 ${esc(t(lang, 'actionDelete'))}</button>
+            ${hasBlob ? `<button type="button" class="chip-btn chip-btn-primary" data-job-act="play">${ICONS.play} ${esc(t(lang, 'actionPlay'))}</button>` : ''}
+            ${canLiveReplay ? `<button type="button" class="chip-btn chip-btn-primary" data-job-act="replayLive">${ICONS.play} ${esc(t(lang, 'actionLiveReplay'))}</button>` : ''}
+            ${hasBlob ? `<button type="button" class="chip-btn" data-job-act="save">${esc(t(lang, 'playerSaveBtn'))}</button>` : ''}
+            ${job.srtContent ? `<button type="button" class="chip-btn" data-job-act="srt">SRT</button>` : ''}
+            <button type="button" class="chip-btn" data-job-act="load">${esc(t(lang, 'actionLoadText'))}</button>
+            ${job.canResume ? `<button type="button" class="chip-btn" data-job-act="resume">${esc(t(lang, 'actionResume'))}</button>` : ''}
+            <button type="button" class="chip-btn chip-btn-danger" data-job-act="delete">${esc(t(lang, 'actionDelete'))}</button>
           </div>
         </div>`;
       })
@@ -879,36 +1089,54 @@
         if (!job) return;
         const act = btn.dataset.jobAct;
         if (act === 'play' && job.audioBlob) {
+          let decodedDry = null;
+          try {
+            decodedDry = await AudioMod.decodeAudioBlobToPcm16(job.audioBlob, AudioMod.DEFAULT_SAMPLE_RATE);
+          } catch (_) {}
           appState.currentResult = {
             jobId: job.jobId,
             mode: 'buffer',
-            dryPcm: null,
+            dryPcm: decodedDry,
             finalBlob: job.audioBlob,
             fileSizeBytes: job.fileSizeBytes,
             durationSeconds: job.durationSeconds,
             totalChunks: job.completedChunks,
             elapsedSeconds: 0,
-            wordsProcessed: job.fullText.trim().split(/\s+/).length,
+            wordsProcessed: (job.fullText || '').trim().split(/\s+/).filter(Boolean).length,
             engineUsed: job.engineUsed,
             srtContent: job.srtContent
           };
           player.loadBlob(job.audioBlob, job.durationSeconds, true);
+          $('playerReadyTitle').textContent = t(appState.prefs.uiLang, 'playerReadyWav');
           showLoadedResultInPlayer(appState.currentResult);
+          syncSettingsUi();
+          renderSavedJobs();
           switchTab('studio');
+        } else if (act === 'replayLive') {
+          replaySavedTextLive(job);
         } else if (act === 'save' && job.audioBlob) {
           openSaveDialog('audio', job.jobId, job.audioBlob);
         } else if (act === 'srt' && job.srtContent) {
           openSaveDialog('srt', job.jobId, null, job.srtContent);
         } else if (act === 'load') {
+          appState.tashkeelUndoText = null;
+          $('btnUndoTashkeel').classList.add('hidden');
           $('manuscriptInput').value = job.fullText;
           onManuscriptChanged(job.fullText);
           switchTab('studio');
         } else if (act === 'resume') {
+          appState.tashkeelUndoText = null;
+          $('btnUndoTashkeel').classList.add('hidden');
           $('manuscriptInput').value = job.fullText;
           onManuscriptChanged(job.fullText);
           switchTab('studio');
           startOrCancelSynthesis(job);
         } else if (act === 'delete') {
+          if (appState.currentResult && appState.currentResult.jobId === job.jobId) {
+            player.stopAndUnload();
+            appState.currentResult = null;
+            $('playerCard').classList.add('hidden');
+          }
           await Store.deleteSavedJob(job.jobId);
           await loadStoredCollections();
         }
@@ -924,14 +1152,15 @@
 
     // 1. SpeechSynthesis Voices Probe
     const t1 = performance.now();
-    const voices = AudioMod.getBrowserVoices();
-    const arVoices = voices.filter((v) => (v.lang || '').toLowerCase().startsWith('ar')).length;
-    const enVoices = voices.filter((v) => (v.lang || '').toLowerCase().startsWith('en')).length;
+    const voices = await AudioMod.waitForBrowserVoices(1200);
+    const arVoices = voices.filter((v) => (v.lang || '').replace(/_/g, '-').toLowerCase().startsWith('ar')).length;
+    const enVoices = voices.filter((v) => (v.lang || '').replace(/_/g, '-').toLowerCase().startsWith('en')).length;
+    const bestAr = AudioMod.matchBrowserVoice('ar', appState.prefs.arabicVoice);
     checks.push({
       name: 'Browser SpeechSynthesis Neural Voices',
       status: voices.length > 0 && arVoices > 0 && enVoices > 0 ? 'PASS' : voices.length > 0 ? 'WARN' : 'FAIL',
       latencyMs: Math.round(performance.now() - t1),
-      message: `${voices.length} total (${arVoices} Arabic, ${enVoices} English voices installed)`
+      message: `${voices.length} total (${arVoices} Arabic, ${enVoices} English${bestAr ? ` · Best AR: ${bestAr.name} [${bestAr.lang}]` : ''})`
     });
 
     // 2. Web Audio DSP & Mastering Benchmark
@@ -985,35 +1214,49 @@
       message: `Offline diacritizer ready ("${diacritized}")`
     });
 
-    // 5. Network / Edge Proxy Probe
+    // 5. Vercel Serverless (/api/tts), Custom Proxy & Edge WebSocket Tier Probe
     const t5 = performance.now();
     const proxyUrl = (appState.prefs.edgeProxyUrl || '').trim();
     if (!appState.isOnline) {
-      checks.push({ name: 'Cloud & Proxy Connectivity', status: 'WARN', latencyMs: 0, message: 'Offline mode active; local voice & offline Tashkeel active' });
-    } else if (proxyUrl) {
-      try {
-        const res = await fetch(proxyUrl, { method: 'HEAD' });
-        checks.push({
-          name: 'Configured Edge TTS Proxy',
-          status: res.ok ? 'PASS' : 'WARN',
-          latencyMs: Math.round(performance.now() - t5),
-          message: `HTTP ${res.status} from custom Edge proxy`
-        });
-      } catch (err) {
-        checks.push({
-          name: 'Configured Edge TTS Proxy',
-          status: 'WARN',
-          latencyMs: Math.round(performance.now() - t5),
-          message: `Unreachable (${err.message}); fallback active`
-        });
-      }
-    } else {
       checks.push({
-        name: 'Network & Direct Cloud Tier',
-        status: 'PASS',
-        latencyMs: Math.round(performance.now() - t5),
-        message: 'Online (CORS permitting; automatic local Neural voice fallback enabled)'
+        name: 'Vercel Edge Proxy & Cloud Tier',
+        status: 'WARN',
+        latencyMs: 0,
+        message: 'Offline mode active; bilingual Web Speech (ar-SA/en-US) & offline Tashkeel active'
       });
+    } else {
+      const targetProxy = proxyUrl || AudioMod.getDefaultSameOriginProxyUrl();
+      const proxyRes = targetProxy ? await AudioMod.probeEdgeProxy(targetProxy, 4500) : { ok: false, reason: 'No HTTP host' };
+      if (proxyRes.ok) {
+        checks.push({
+          name: proxyUrl ? 'Configured Edge TTS Proxy' : 'Vercel Edge Neural Proxy (/api/tts)',
+          status: 'PASS',
+          latencyMs: Math.round(performance.now() - t5),
+          message: `Online (${proxyRes.data?.service || 'edge-tts-proxy'} · Azure Arabic & English WAV export ready)`
+        });
+      } else {
+        try {
+          const testPcm = await AudioMod.synthesizeViaEdgeWebSocket({
+            text: 'OK',
+            voice: 'en-US-JennyNeural',
+            ratePercent: 0,
+            timeoutMs: 4500
+          });
+          checks.push({
+            name: 'Edge Neural WebSocket Endpoint',
+            status: testPcm && testPcm.samples.length > 0 ? 'PASS' : 'WARN',
+            latencyMs: Math.round(performance.now() - t5),
+            message: 'Direct Edge Neural WebSocket reachable (WAV export ready)'
+          });
+        } catch (wsErr) {
+          checks.push({
+            name: 'Vercel Edge Proxy & Cloud Tier',
+            status: 'WARN',
+            latencyMs: Math.round(performance.now() - t5),
+            message: `Proxy unavailable (${proxyRes.reason || wsErr.message}); bilingual Web Speech (ar-SA/ar-EG & en-US) active`
+          });
+        }
+      }
     }
 
     const overall = checks.some((c) => c.status === 'FAIL')
@@ -1031,7 +1274,11 @@
   function renderDiagnosticsReport() {
     const rep = appState.diagnosticReport;
     const container = $('diagnosticsReportContainer');
-    if (!rep) { container.innerHTML = ''; return; }
+    const lang = appState.prefs.uiLang;
+    if (!rep) {
+      container.innerHTML = `<div class="card" style="text-align:center;padding:24px;"><p class="subtext-xs">${esc(t(lang, 'diagEmptyReady'))}</p></div>`;
+      return;
+    }
     const cls = rep.overall === 'PASS' ? 'status-strip-online' : rep.overall === 'WARN' ? 'status-strip-warn' : 'status-strip-offline';
     container.innerHTML = `
       <div class="card">
@@ -1145,6 +1392,7 @@
 
     // Filter projects
     const q = appState.projectSearch.trim().toLowerCase();
+    $('btnClearProjectSearch').classList.toggle('hidden', !appState.projectSearch);
     const filtered = appState.projects.filter((p) => {
       if (appState.selectedFolderId !== null && p.folderId !== appState.selectedFolderId) return false;
       if (!q) return true;
@@ -1153,7 +1401,22 @@
 
     const listEl = $('projectHistoryList');
     if (!filtered.length) {
-      listEl.innerHTML = `<div style="text-align:center;padding:24px;"><h3>${esc(t(lang, 'projectsEmptyTitle'))}</h3><p class="subtext-xs">${esc(t(lang, 'projectsEmptySub'))}</p></div>`;
+      const hasProjectsAtAll = appState.projects.length > 0;
+      const emptyTitle = t(lang, hasProjectsAtAll ? 'projectsFilteredEmptyTitle' : 'projectsEmptyTitle');
+      const emptySub = t(lang, hasProjectsAtAll ? 'projectsFilteredEmptySub' : 'projectsEmptySub');
+      listEl.innerHTML = `<div style="text-align:center;padding:24px;">
+        <h3>${esc(emptyTitle)}</h3>
+        <p class="subtext-xs" style="margin-bottom:10px;">${esc(emptySub)}</p>
+        ${hasProjectsAtAll && q ? `<button type="button" class="chip-btn chip-btn-primary" id="btnResetFilteredSearch">${esc(t(lang, 'clearSearchBtn'))}</button>` : ''}
+      </div>`;
+      const resetBtn = $('btnResetFilteredSearch');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          appState.projectSearch = '';
+          $('projectSearchInput').value = '';
+          renderProjectHistoryModal();
+        });
+      }
       return;
     }
 
@@ -1171,11 +1434,11 @@
           <div class="subtext-xs mono-text">${esc(dt)} · ${p.wordCount || 0} words · ${formatBytes(p.fileSizeBytes)}</div>
           <p class="subtext-xs" dir="auto" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${esc(p.fullText)}</p>
           <div class="job-actions-row">
-            <button type="button" class="chip-btn chip-btn-primary" data-proj-act="open">📝 ${esc(t(lang, 'actionOpenEditor'))}</button>
-            ${p.audioBlob ? `<button type="button" class="chip-btn" data-proj-act="exportAudio">💾 ${esc(t(lang, 'actionExportAudio'))}</button>` : ''}
-            ${p.srtContent ? `<button type="button" class="chip-btn" data-proj-act="exportSrt">💬 SRT</button>` : ''}
-            <button type="button" class="chip-btn" data-proj-act="move">📂 ${esc(t(lang, 'actionMoveFolder'))}</button>
-            <button type="button" class="chip-btn chip-btn-danger" data-proj-act="delete">🗑</button>
+            <button type="button" class="chip-btn chip-btn-primary" data-proj-act="open">${esc(t(lang, 'actionOpenEditor'))}</button>
+            ${p.audioBlob ? `<button type="button" class="chip-btn" data-proj-act="exportAudio">${esc(t(lang, 'actionExportAudio'))}</button>` : ''}
+            ${p.srtContent ? `<button type="button" class="chip-btn" data-proj-act="exportSrt">SRT</button>` : ''}
+            <button type="button" class="chip-btn" data-proj-act="move">${esc(t(lang, 'actionMoveFolder'))}</button>
+            <button type="button" class="chip-btn chip-btn-danger" data-proj-act="delete">${esc(t(lang, 'actionDelete'))}</button>
           </div>
         </div>`;
       })
@@ -1188,12 +1451,19 @@
         if (!proj) return;
         const act = btn.dataset.projAct;
         if (act === 'open') {
+          appState.tashkeelUndoText = null;
+          $('btnUndoTashkeel').classList.add('hidden');
           $('manuscriptInput').value = proj.fullText;
           onManuscriptChanged(proj.fullText);
           if (proj.audioBlob) {
+            let decodedDry = null;
+            try {
+              decodedDry = await AudioMod.decodeAudioBlobToPcm16(proj.audioBlob, AudioMod.DEFAULT_SAMPLE_RATE);
+            } catch (_) {}
             appState.currentResult = {
               jobId: proj.id,
               mode: 'buffer',
+              dryPcm: decodedDry,
               finalBlob: proj.audioBlob,
               fileSizeBytes: proj.fileSizeBytes,
               durationSeconds: proj.durationSeconds,
@@ -1203,7 +1473,9 @@
               srtContent: proj.srtContent
             };
             player.loadBlob(proj.audioBlob, proj.durationSeconds, false);
+            $('playerReadyTitle').textContent = t(appState.prefs.uiLang, 'playerReadyWav');
             showLoadedResultInPlayer(appState.currentResult);
+            syncSettingsUi();
           }
           closeAllModals();
           switchTab('studio');
@@ -1295,17 +1567,19 @@
         updatePrefs(isAr ? { arabicVoice: v.id } : { englishVoice: v.id });
         closeModal('voicePickerModal');
       });
-      card.querySelector('button').addEventListener('click', (e) => {
+      card.querySelector('button').addEventListener('click', async (e) => {
         e.stopPropagation();
-        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(
-            isAr ? 'مرحباً بكم في استوديو القراءة العصبية ثنائي اللغة.' : 'Welcome to Edge TTS Bilingual Neural Studio.'
-          );
-          u.lang = v.languageCode;
-          const bv = AudioMod.matchBrowserVoice(isAr ? 'ar' : 'en', v.id);
-          if (bv) u.voice = bv;
-          window.speechSynthesis.speak(u);
+        try {
+          showToast(t(appState.prefs.uiLang, 'auditionPlaying'));
+          await AudioMod.auditionVoice({
+            text: isAr ? 'مرحباً بكم في استوديو القراءة العصبية ثنائي اللغة.' : 'Welcome to Edge TTS Bilingual Neural Studio.',
+            voiceId: v.id,
+            langCode: isAr ? 'ar' : 'en',
+            ratePercent: appState.prefs.ratePercent,
+            edgeProxyUrl: appState.prefs.edgeProxyUrl
+          });
+        } catch (_) {
+          showToast(t(appState.prefs.uiLang, 'auditionUnavailable'));
         }
       });
       list.appendChild(card);
@@ -1329,6 +1603,9 @@
         <span>${esc(isAr ? p.descriptionAr : p.description)}</span>
       `;
       btn.addEventListener('click', () => {
+        appState.tashkeelUndoText = null;
+        appState.importedFileName = null;
+        $('btnUndoTashkeel').classList.add('hidden');
         $('manuscriptInput').value = p.content;
         appState.text = p.content;
         updatePrefs({ mode: p.mode });
@@ -1417,14 +1694,25 @@
     $('btnPasteText').addEventListener('click', async () => {
       try {
         const clip = await navigator.clipboard.readText();
-        if (clip) { $('manuscriptInput').value = clip; onManuscriptChanged(clip); }
+        if (clip) {
+          const cur = $('manuscriptInput').value;
+          const updated = cur.trim() ? `${cur}\n${clip}` : clip;
+          $('manuscriptInput').value = updated;
+          onManuscriptChanged(updated);
+          showToast(t(appState.prefs.uiLang, 'pastedToast'));
+        }
       } catch (_) { showToast('Clipboard read blocked by browser permissions'); }
     });
     $('btnClearText').addEventListener('click', () => {
       $('manuscriptInput').value = '';
       appState.tashkeelUndoText = null;
+      appState.importedFileName = null;
       $('btnUndoTashkeel').classList.add('hidden');
       onManuscriptChanged('');
+    });
+    $('btnDismissImportedFile').addEventListener('click', () => {
+      appState.importedFileName = null;
+      refreshTextAndPreview();
     });
 
     $('btnImportFile').addEventListener('click', () => $('inputDocumentFile').click());
@@ -1546,7 +1834,10 @@
     $('btnProgressDismiss').addEventListener('click', () => $('progressCard').classList.add('hidden'));
 
     // Audio Player
-    $('btnPlayPause').addEventListener('click', () => player.togglePlayPause());
+    $('btnPlayPause').addEventListener('click', () => {
+      AudioMod.unlockSpeechSynthesis();
+      player.togglePlayPause();
+    });
     $('btnSkipBack').addEventListener('click', () => player.skipBy(-5000));
     $('btnSkipFwd').addEventListener('click', () => player.skipBy(5000));
     $('playerScrubber').addEventListener('input', (e) => {
@@ -1593,7 +1884,7 @@
       }
     });
 
-    $('btnConfirmSaveFile').addEventListener('click', () => {
+    const submitSaveDialog = () => {
       const tgt = appState.saveDialogTarget;
       if (!tgt) return;
       let name = ($('saveFilenameInput').value || '').trim();
@@ -1606,6 +1897,10 @@
         triggerBlobDownload(new Blob([tgt.srtContent], { type: 'application/x-subrip;charset=utf-8' }), name);
       }
       closeModal('saveFileModal');
+    };
+    $('btnConfirmSaveFile').addEventListener('click', submitSaveDialog);
+    $('saveFilenameInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); submitSaveDialog(); }
     });
 
     // Share & Contact
@@ -1643,7 +1938,14 @@
       appState.projectSearch = e.target.value;
       renderProjectHistoryModal();
     });
-    $('btnSaveFolder').addEventListener('click', async () => {
+    $('btnClearProjectSearch').addEventListener('click', () => {
+      appState.projectSearch = '';
+      $('projectSearchInput').value = '';
+      renderProjectHistoryModal();
+      $('projectSearchInput').focus();
+    });
+
+    const submitFolderDialog = async () => {
       const name = ($('folderNameInput').value || '').trim();
       if (!name) return;
       const folder = {
@@ -1655,6 +1957,10 @@
       await Store.upsertFolder(folder);
       closeModal('folderEditorModal');
       await loadStoredCollections();
+    };
+    $('btnSaveFolder').addEventListener('click', submitFolderDialog);
+    $('folderNameInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); submitFolderDialog(); }
     });
     $('btnMoveCreateNewFolder').addEventListener('click', () => {
       closeModal('moveFolderModal');

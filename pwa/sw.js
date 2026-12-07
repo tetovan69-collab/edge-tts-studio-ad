@@ -1,4 +1,4 @@
-const CACHE_NAME = 'edge-tts-studio-pwa-v3';
+const CACHE_NAME = 'edge-tts-studio-pwa-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -11,7 +11,8 @@ const ASSETS = [
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/apple-touch-icon.png'
+  './icons/apple-touch-icon.png',
+  './icons/studio-banner.jpg'
 ];
 
 self.addEventListener('install', (event) => {
@@ -35,6 +36,9 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) {
+    return;
+  }
+  if (url.pathname.includes('/api/')) {
     return;
   }
 

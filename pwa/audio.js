@@ -141,36 +141,66 @@
     return { sampleRate, channels: 1, samples: out };
   }
 
-  async function playBuiltInOrCustomSfxLive(sfxTag, customSfxBlob) {
+  function playBuiltInOrCustomSfxLive(sfxTag, customSfxBlob, controller = null) {
     const resolved = Engine.SfxCatalog.resolveTag(sfxTag);
     if (resolved.isSilentPause) {
-      await new Promise((r) => setTimeout(r, 1500));
-      return 1500;
-    }
-    try {
-      const ctx = ensureAudioContext(DEFAULT_SAMPLE_RATE);
-      if (ctx.state === 'suspended') await ctx.resume();
-      let buffer;
-      if (resolved.id === 'custom' && customSfxBlob) {
-        const ab = await customSfxBlob.arrayBuffer();
-        buffer = await ctx.decodeAudioData(ab);
-      } else {
-        const pcm = generateBuiltInSfxPcm16(resolved.id, ctx.sampleRate);
-        buffer = ctx.createBuffer(1, pcm.samples.length, ctx.sampleRate);
-        const ch = buffer.getChannelData(0);
-        for (let i = 0; i < pcm.samples.length; i++) ch[i] = pcm.samples[i] / 32768;
-      }
-      await new Promise((resolve) => {
-        const src = ctx.createBufferSource();
-        src.buffer = buffer;
-        src.connect(ctx.destination);
-        src.onended = resolve;
-        src.start();
+      return new Promise((resolve) => {
+        const timer = setTimeout(() => {
+          if (controller) controller._activeSfxAbort = null;
+          resolve(1500);
+        }, 1500);
+        if (controller) {
+          controller._activeSfxAbort = () => {
+            clearTimeout(timer);
+            controller._activeSfxAbort = null;
+            resolve(0);
+          };
+        }
       });
-      return Math.round(buffer.duration * 1000);
-    } catch (_) {
-      return 450;
     }
+    return (async () => {
+      try {
+        const ctx = ensureAudioContext(DEFAULT_SAMPLE_RATE);
+        if (ctx.state === 'suspended') await ctx.resume();
+        let buffer;
+        if (resolved.id === 'custom' && customSfxBlob) {
+          const ab = await customSfxBlob.arrayBuffer();
+          buffer = await ctx.decodeAudioData(ab);
+        } else {
+          const pcm = generateBuiltInSfxPcm16(resolved.id, ctx.sampleRate);
+          buffer = ctx.createBuffer(1, pcm.samples.length, ctx.sampleRate);
+          const ch = buffer.getChannelData(0);
+          for (let i = 0; i < pcm.samples.length; i++) ch[i] = pcm.samples[i] / 32768;
+        }
+        await new Promise((resolve) => {
+          let settled = false;
+          const finish = () => {
+            if (settled) return;
+            settled = true;
+            if (controller) controller._activeSfxAbort = null;
+            resolve();
+          };
+          const src = ctx.createBufferSource();
+          src.buffer = buffer;
+          src.connect(ctx.destination);
+          src.onended = finish;
+          if (controller) {
+            controller._activeSfxAbort = () => {
+              try {
+                src.onended = null;
+                src.stop();
+              } catch (_) {}
+              finish();
+            };
+          }
+          src.start();
+        });
+        return Math.round(buffer.duration * 1000);
+      } catch (_) {
+        if (controller) controller._activeSfxAbort = null;
+        return 450;
+      }
+    })();
   }
 
   // -------------------- Silence Trimmer (Exact Kotlin Port) --------------------
@@ -537,8 +567,10 @@
     return new Uint8Array(buffer);
   }
 
-  function decodeWavToPcm16(arrayBuffer) {
-    const view = new DataView(arrayBuffer);
+  function decodeWavToPcm16(input) {
+    const view = ArrayBuffer.isView(input)
+      ? new DataView(input.buffer, input.byteOffset, input.byteLength)
+      : new DataView(input);
     if (view.byteLength < 44) throw new Error('WAV too short');
     const channels = view.getUint16(22, true);
     const sampleRate = view.getUint32(24, true);
@@ -575,7 +607,209 @@
     }
   }
 
-  // -------------------- Cloud & Proxy TTS Tiers --------------------
+  // -------------------- Direct Edge Neural WebSocket + Cloud & Proxy TTS Tiers --------------------
+  const EDGE_TRUSTED_TOKEN = '6A5AA1D4EAFF4E9FB37E23D68491D6F4';
+  const EDGE_SEC_MS_GEC_VERSION = '1-143.0.3650.75';
+  const WIN_EPOCH_SECONDS = 11644473600;
+  const EDGE_WSS_ENDPOINTS = [
+    'wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1',
+    'wss://api.msedgeservices.com/tts/cognitiveservices/websocket/v1'
+  ];
+  let preferredEdgeEndpointIndex = 0;
+
+  function randomHex32() {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+      return crypto.randomUUID().replace(/-/g, '').toLowerCase();
+    }
+    let hex = '';
+    for (let i = 0; i < 32; i++) hex += Math.floor(Math.random() * 16).toString(16);
+    return hex;
+  }
+
+  function escapeXml(text) {
+    return String(text || '')
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, ' ')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&apos;');
+  }
+
+  async function generateSecMsGec() {
+    if (typeof crypto === 'undefined' || !crypto.subtle) {
+      throw new Error('Web Crypto API unavailable for Sec-MS-GEC.');
+    }
+    const unixSeconds = Math.floor(Date.now() / 1000);
+    let ticks = unixSeconds + WIN_EPOCH_SECONDS;
+    ticks -= ticks % 300;
+    const fileTimeTicks = BigInt(ticks) * 10000000n;
+    const payload = `${fileTimeTicks.toString()}${EDGE_TRUSTED_TOKEN}`;
+    const bytes = new TextEncoder().encode(payload);
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, '0').toUpperCase())
+      .join('');
+  }
+
+  async function buildEdgeWsUrl(endpointIndex) {
+    const connId = randomHex32();
+    const secMsGec = await generateSecMsGec();
+    const base = EDGE_WSS_ENDPOINTS[endpointIndex % EDGE_WSS_ENDPOINTS.length];
+    if (endpointIndex % 2 === 0) {
+      return `${base}?TrustedClientToken=${EDGE_TRUSTED_TOKEN}&ConnectionId=${connId}&Sec-MS-GEC=${secMsGec}&Sec-MS-GEC-Version=${EDGE_SEC_MS_GEC_VERSION}`;
+    }
+    return `${base}?Ocp-Apim-Subscription-Key=${EDGE_TRUSTED_TOKEN}&ConnectionId=${connId}&Sec-MS-GEC=${secMsGec}&Sec-MS-GEC-Version=${EDGE_SEC_MS_GEC_VERSION}`;
+  }
+
+  function synthesizeViaSingleEdgeWs({ text, voice, ratePercent, endpointIndex, timeoutMs = 8500 }, signal) {
+    return new Promise(async (resolve, reject) => {
+      if (typeof WebSocket === 'undefined') {
+        reject(new Error('WebSocket not supported'));
+        return;
+      }
+      if (signal && signal.aborted) {
+        reject(new DOMException('Aborted', 'AbortError'));
+        return;
+      }
+
+      let wsUrl;
+      try {
+        wsUrl = await buildEdgeWsUrl(endpointIndex);
+      } catch (e) {
+        reject(e);
+        return;
+      }
+
+      let ws;
+      let settled = false;
+      let completed = false;
+      const chunks = [];
+
+      const cleanup = () => {
+        if (timer) clearTimeout(timer);
+        if (signal && onAbort) signal.removeEventListener('abort', onAbort);
+      };
+
+      const finishErr = (err) => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        try { if (ws && ws.readyState < 2) ws.close(); } catch (_) {}
+        reject(err);
+      };
+
+      const onAbort = () => finishErr(new DOMException('Aborted', 'AbortError'));
+      if (signal) signal.addEventListener('abort', onAbort, { once: true });
+
+      const timer = setTimeout(() => {
+        finishErr(new Error('Edge WebSocket timeout'));
+      }, timeoutMs);
+
+      try {
+        ws = new WebSocket(wsUrl);
+        ws.binaryType = 'arraybuffer';
+      } catch (e) {
+        finishErr(e);
+        return;
+      }
+
+      ws.onopen = () => {
+        const ts = new Date().toUTCString().replace('GMT', 'GMT+0000 (Coordinated Universal Time)');
+        const configMsg =
+          `X-Timestamp:${ts}\r\n` +
+          `Content-Type:application/json; charset=utf-8\r\n` +
+          `Path:speech.config\r\n\r\n` +
+          `{"context":{"synthesis":{"audio":{"metadataoptions":{"sentenceBoundaryEnabled":"false","wordBoundaryEnabled":"false"},"outputFormat":"audio-24khz-48kbitrate-mono-mp3"}}}}`;
+        ws.send(configMsg);
+
+        const safeRate = Math.max(-50, Math.min(100, Math.round(ratePercent || 0)));
+        const rateStr = `${safeRate >= 0 ? '+' : ''}${safeRate}%`;
+        const requestId = randomHex32();
+        const ssml =
+          `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-US'>` +
+          `<voice name='${escapeXml(voice)}'><prosody pitch='+0Hz' rate='${rateStr}' volume='+0%'>${escapeXml(text)}</prosody></voice></speak>`;
+        const ssmlMsg =
+          `X-RequestId:${requestId}\r\n` +
+          `Content-Type:application/ssml+xml\r\n` +
+          `X-Timestamp:${ts}\r\n` +
+          `Path:ssml\r\n\r\n` +
+          ssml;
+        ws.send(ssmlMsg);
+      };
+
+      ws.onmessage = async (event) => {
+        if (settled) return;
+        if (typeof event.data === 'string') {
+          if (event.data.includes('Path:turn.end')) {
+            completed = true;
+            try { ws.close(1000, 'done'); } catch (_) {}
+            if (chunks.length === 0) {
+              finishErr(new Error('Edge TTS returned empty audio stream'));
+              return;
+            }
+            const totalBytes = chunks.reduce((acc, u) => acc + u.byteLength, 0);
+            const merged = new Uint8Array(totalBytes);
+            let off = 0;
+            for (const c of chunks) {
+              merged.set(c, off);
+              off += c.byteLength;
+            }
+            try {
+              const pcm = await decodeAudioBlobToPcm16(new Blob([merged], { type: 'audio/mpeg' }), DEFAULT_SAMPLE_RATE);
+              if (settled) return;
+              settled = true;
+              cleanup();
+              resolve(pcm);
+            } catch (decErr) {
+              finishErr(decErr);
+            }
+          }
+          return;
+        }
+
+        let buf = null;
+        if (event.data instanceof ArrayBuffer) {
+          buf = event.data;
+        } else if (event.data && typeof event.data.arrayBuffer === 'function') {
+          buf = await event.data.arrayBuffer();
+        }
+        if (!buf || buf.byteLength < 2) return;
+        const raw = new Uint8Array(buf);
+        const headerLen = (raw[0] << 8) | raw[1];
+        const dataStart = 2 + headerLen;
+        if (dataStart >= raw.length) return;
+        const headerText = new TextDecoder().decode(raw.subarray(2, dataStart));
+        if (headerText.includes('Path:audio')) {
+          chunks.push(raw.subarray(dataStart));
+        }
+      };
+
+      ws.onerror = () => {
+        finishErr(new Error('Edge WebSocket connection failed'));
+      };
+
+      ws.onclose = (ev) => {
+        if (!completed && !settled) {
+          finishErr(new Error(`Edge WebSocket closed early (${ev.code})`));
+        }
+      };
+    });
+  }
+
+  async function synthesizeViaEdgeWebSocket(params, signal) {
+    const first = preferredEdgeEndpointIndex;
+    const second = first === 0 ? 1 : 0;
+    try {
+      return await synthesizeViaSingleEdgeWs({ ...params, endpointIndex: first }, signal);
+    } catch (err) {
+      if (err && err.name === 'AbortError') throw err;
+      const pcm = await synthesizeViaSingleEdgeWs({ ...params, endpointIndex: second }, signal);
+      preferredEdgeEndpointIndex = second;
+      return pcm;
+    }
+  }
+
   function splitForTranslateTts(text, maxChars = 200) {
     const cleaned = String(text || '').trim().replace(/\s+/g, ' ');
     if (!cleaned) return [];
@@ -599,6 +833,51 @@
     return chunks;
   }
 
+  let sameOriginProxyDisabled = false;
+
+  function getDefaultSameOriginProxyUrl() {
+    if (typeof window === 'undefined' || !window.location) return '';
+    if (!/^https?:$/i.test(window.location.protocol)) return '';
+    try {
+      return new URL('./api/tts', window.location.href).href;
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function resolveProxyCandidates(customProxyUrl) {
+    const out = [];
+    const custom = String(customProxyUrl || '').trim();
+    if (custom) out.push(custom);
+    const sameOrigin = getDefaultSameOriginProxyUrl();
+    if (sameOrigin && !sameOriginProxyDisabled && !out.includes(sameOrigin)) {
+      out.push(sameOrigin);
+    }
+    return out;
+  }
+
+  async function probeEdgeProxy(proxyUrl, timeoutMs = 4500) {
+    const target = String(proxyUrl || '').trim() || getDefaultSameOriginProxyUrl();
+    if (!target) return { ok: false, url: '', reason: 'unavailable' };
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    try {
+      const res = await fetch(target, { method: 'GET', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+      const ct = (res.headers.get('content-type') || '').toLowerCase();
+      if (!res.ok || !ct.includes('application/json')) {
+        return { ok: false, url: target, status: res.status, reason: `HTTP ${res.status}` };
+      }
+      const data = await res.json();
+      const ok = Boolean(data && data.ok);
+      if (ok && target === getDefaultSameOriginProxyUrl()) sameOriginProxyDisabled = false;
+      return { ok, url: target, status: res.status, data };
+    } catch (err) {
+      return { ok: false, url: target, reason: err && err.message ? err.message : 'Network error' };
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
   async function synthesizeViaProxy(proxyUrl, { text, voice, ratePercent, language }, signal) {
     const cleanProxy = String(proxyUrl || '').trim();
     if (!cleanProxy) throw new Error('No Edge TTS proxy URL configured.');
@@ -609,7 +888,17 @@
       body: JSON.stringify({ text, voice, rate: rateStr, ratePercent, language }),
       signal
     });
-    if (!res.ok) throw new Error(`Edge Proxy HTTP ${res.status}`);
+    const ct = (res.headers.get('content-type') || '').toLowerCase();
+    if (!res.ok) {
+      const err = new Error(`Edge Proxy HTTP ${res.status}`);
+      err.proxyUnavailable = res.status === 404 || res.status === 405 || res.status === 501;
+      throw err;
+    }
+    if (ct.includes('text/html') || (!ct.includes('audio/') && !ct.includes('octet-stream'))) {
+      const err = new Error('Edge Proxy endpoint returned non-audio response');
+      err.proxyUnavailable = true;
+      throw err;
+    }
     const blob = await res.blob();
     if (!blob || blob.size < 128) throw new Error('Edge Proxy returned empty audio');
     return await decodeAudioBlobToPcm16(blob, DEFAULT_SAMPLE_RATE);
@@ -768,6 +1057,8 @@
     const workerCount = Math.min(concurrency || 2, Math.max(1, speechSegments.length));
     let fatalFallbackNeeded = false;
 
+    let edgeWsBlocked = false;
+
     async function synthesizeOneSegment(seg) {
       for (let attempt = 1; attempt <= (maxRetries || 2); attempt++) {
         if (signal && signal.aborted) throw new DOMException('Aborted', 'AbortError');
@@ -775,22 +1066,41 @@
         chunkStates[seg.index].attempt = attempt;
         emit('synthesizing', `Chunk ${seg.index + 1}/${segments.length} · ${seg.voice}`);
 
-        // Tier 1: Edge Proxy if configured
-        if (edgeProxyUrl && edgeProxyUrl.trim()) {
+        // Tier 1: Vercel Serverless (/api/tts) or Configured Edge CORS Proxy (Azure Neural MP3)
+        const proxyCandidates = resolveProxyCandidates(edgeProxyUrl);
+        for (const candidateUrl of proxyCandidates) {
           try {
             const pcm = await synthesizeViaProxy(
-              edgeProxyUrl,
+              candidateUrl,
               { text: seg.text, voice: seg.voice, ratePercent, language: seg.language },
               signal
             );
-            usedTiers.add('Edge Proxy');
+            usedTiers.add(candidateUrl === getDefaultSameOriginProxyUrl() ? 'Edge Neural (Vercel)' : 'Edge Proxy');
             return pcm;
           } catch (err) {
-            if (err.name === 'AbortError') throw err;
+            if (err && err.name === 'AbortError') throw err;
+            if (err && err.proxyUnavailable && candidateUrl === getDefaultSameOriginProxyUrl()) {
+              sameOriginProxyDisabled = true;
+            }
           }
         }
 
-        // Tier 2: Cloud Translate TTS
+        // Tier 2: Direct Edge Neural WebSocket (with Bing <-> msedgeservices failover)
+        if (!edgeWsBlocked) {
+          try {
+            const pcm = await synthesizeViaEdgeWebSocket(
+              { text: seg.text, voice: seg.voice, ratePercent },
+              signal
+            );
+            usedTiers.add('Edge Neural WS');
+            return pcm;
+          } catch (err) {
+            if (err && err.name === 'AbortError') throw err;
+            edgeWsBlocked = true;
+          }
+        }
+
+        // Tier 3: Cloud Translate TTS
         try {
           const pcm = await synthesizeViaTranslateTts(
             { text: seg.text, language: seg.language, ratePercent },
@@ -799,7 +1109,7 @@
           usedTiers.add('Cloud TTS');
           return pcm;
         } catch (err) {
-          if (err.name === 'AbortError') throw err;
+          if (err && err.name === 'AbortError') throw err;
           if (attempt < (maxRetries || 2)) {
             await new Promise((r) => setTimeout(r, 350 * attempt));
           }
@@ -911,20 +1221,298 @@
   }
 
   // -------------------- Live Browser SpeechSynthesis Engine --------------------
+  let cachedBrowserVoices = [];
+
   function getBrowserVoices() {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return [];
-    return window.speechSynthesis.getVoices() || [];
+    const list = window.speechSynthesis.getVoices() || [];
+    if (list.length > 0) cachedBrowserVoices = list;
+    return cachedBrowserVoices.length > 0 ? cachedBrowserVoices : list;
+  }
+
+  function waitForBrowserVoices(timeoutMs = 1500) {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      return Promise.resolve([]);
+    }
+    const existing = window.speechSynthesis.getVoices() || [];
+    if (existing.length > 0) {
+      cachedBrowserVoices = existing;
+      return Promise.resolve(existing);
+    }
+    return new Promise((resolve) => {
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        window.speechSynthesis.removeEventListener('voiceschanged', onVoices);
+        const list = window.speechSynthesis.getVoices() || [];
+        if (list.length > 0) cachedBrowserVoices = list;
+        resolve(list);
+      };
+      const onVoices = () => done();
+      window.speechSynthesis.addEventListener('voiceschanged', onVoices);
+      const timer = setTimeout(done, timeoutMs);
+    });
+  }
+
+  function unlockSpeechSynthesis() {
+    try {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined') {
+        const silent = new SpeechSynthesisUtterance('');
+        silent.volume = 0;
+        window.speechSynthesis.speak(silent);
+        window.speechSynthesis.cancel();
+      }
+    } catch (_) {}
+    try {
+      if (getAudioContextCtor()) {
+        const ctx = ensureAudioContext(DEFAULT_SAMPLE_RATE);
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  const AR_SCRIPT_RE = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFC]/g;
+  const EN_SCRIPT_RE = /[A-Za-z]/g;
+  const ARABIC_VOICE_NAME_RE = /arabic|عرب|مصر|سعود|salma|shakir|zariyah|hamed|majed|maged|tarik|laila|mariam|zeina|naayf|amira|mehdi|jamal|bassel|omar|rasha/i;
+
+  function normalizeVoiceLang(lang) {
+    return String(lang || '').replace(/_/g, '-').trim().toLowerCase();
   }
 
   function matchBrowserVoice(langCode, preferredId) {
     const voices = getBrowserVoices();
     if (!voices.length) return null;
-    const prefix = langCode === 'ar' ? 'ar' : 'en';
-    const exactRegion = preferredId ? preferredId.split('-').slice(0, 2).join('-').toLowerCase() : '';
-    const langVoices = voices.filter((v) => (v.lang || '').toLowerCase().startsWith(prefix));
-    if (langVoices.length === 0) return null;
-    const regionMatch = exactRegion && langVoices.find((v) => v.lang.toLowerCase().startsWith(exactRegion));
-    return regionMatch || langVoices.find((v) => v.localService === false) || langVoices[0];
+
+    const isAr = langCode === 'ar';
+    const prefLower = String(preferredId || '').toLowerCase();
+    const prefParts = prefLower.split('-');
+    const exactRegion = prefParts.length >= 2 ? `${prefParts[0]}-${prefParts[1]}` : '';
+    const wantsMale = /shakir|hamed|majed|maged|tarik|naayf|guy|ryan|andrew|brian|christopher/i.test(prefLower);
+    const wantsFemale = /salma|zariyah|laila|mariam|zeina|aria|jenny|sonia|ava/i.test(prefLower);
+
+    const candidates = voices.filter((v) => {
+      const nl = normalizeVoiceLang(v.lang);
+      const vName = String(v.name || '');
+      if (isAr) return nl.startsWith('ar') || ARABIC_VOICE_NAME_RE.test(vName);
+      return nl.startsWith('en');
+    });
+    if (candidates.length === 0) return null;
+
+    let best = candidates[0];
+    let bestScore = -1;
+
+    for (const v of candidates) {
+      let score = 0;
+      const nl = normalizeVoiceLang(v.lang);
+      const nameLower = String(v.name || '').toLowerCase();
+
+      if (exactRegion && nl.startsWith(exactRegion)) score += 60;
+      if (isAr) {
+        if (nl.startsWith('ar-sa') || nl.startsWith('ar-eg')) score += 30;
+        else if (nl.startsWith('ar-')) score += 18;
+        if (/majed|maged|tarik|laila|mariam|zeina|salma|shakir|zariyah|hamed/.test(nameLower)) score += 15;
+      } else {
+        if (nl.startsWith('en-us')) score += 45;
+        else if (nl.startsWith('en-')) score += 15;
+      }
+
+      if (wantsFemale && /female|woman|salma|zariyah|laila|mariam|zeina|aria|jenny|samantha|ava|sonia|victoria/i.test(nameLower)) {
+        score += 20;
+      }
+      if (wantsMale && /male|man|shakir|hamed|majed|maged|tarik|naayf|guy|david|alex|daniel|ryan|andrew/i.test(nameLower)) {
+        score += 20;
+      }
+      if (v.localService === false || /natural|neural|online|google|wavenet|enhanced|premium/.test(nameLower)) {
+        score += 35;
+      }
+      if (v.default) score += 5;
+
+      if (score > bestScore) {
+        bestScore = score;
+        best = v;
+      }
+    }
+    return best;
+  }
+
+  function detectUtteranceLanguage(text, preferredArabicVoiceId = 'ar-EG-SalmaNeural', preferredEnglishVoiceId = 'en-US-AriaNeural', hintLang = null) {
+    const str = String(text || '');
+    const arMatches = str.match(AR_SCRIPT_RE);
+    const enMatches = str.match(EN_SCRIPT_RE);
+    const arCount = arMatches ? arMatches.length : 0;
+    const enCount = enMatches ? enMatches.length : 0;
+
+    let lang = hintLang === 'ar' ? 'ar' : 'en';
+    if (arCount > 0 && (enCount === 0 || arCount >= enCount)) {
+      lang = 'ar';
+    } else if (enCount > 0 && arCount === 0) {
+      lang = 'en';
+    } else if (arCount > 0) {
+      lang = 'ar';
+    }
+
+    if (lang === 'ar') {
+      const matched = matchBrowserVoice('ar', preferredArabicVoiceId);
+      const matchedLangNorm = normalizeVoiceLang(matched && matched.lang);
+      const prefWantsEg = /^ar-eg\b/i.test(String(preferredArabicVoiceId || ''));
+      let utterLang = prefWantsEg ? 'ar-EG' : 'ar-SA';
+      if (matchedLangNorm.startsWith('ar-eg')) utterLang = 'ar-EG';
+      else if (matchedLangNorm.startsWith('ar-sa')) utterLang = 'ar-SA';
+      return { language: 'ar', utterLang, voice: matched };
+    }
+
+    const matchedEn = matchBrowserVoice('en', preferredEnglishVoiceId);
+    return { language: 'en', utterLang: 'en-US', voice: matchedEn };
+  }
+
+  async function auditionVoice({ text, voiceId, langCode, ratePercent = 0, edgeProxyUrl = '' }) {
+    unlockSpeechSynthesis();
+    const detected = detectUtteranceLanguage(text, langCode === 'ar' ? voiceId : '', langCode === 'en' ? voiceId : '', langCode);
+
+    // Tier 1 & 2: Try Vercel Proxy / Custom Proxy, then Direct Edge Neural WebSocket
+    if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+      const proxies = resolveProxyCandidates(edgeProxyUrl);
+      for (const candidateUrl of proxies) {
+        try {
+          const pcm = await synthesizeViaProxy(candidateUrl, { text, voice: voiceId, ratePercent, language: detected.language });
+          const wav = encodeWavFromPcm16(pcm);
+          const url = URL.createObjectURL(new Blob([wav], { type: 'audio/wav' }));
+          const audio = new Audio(url);
+          audio.onended = () => URL.revokeObjectURL(url);
+          await audio.play();
+          return 'neural';
+        } catch (err) {
+          if (err && err.proxyUnavailable && candidateUrl === getDefaultSameOriginProxyUrl()) {
+            sameOriginProxyDisabled = true;
+          }
+        }
+      }
+      try {
+        const pcm = await synthesizeViaEdgeWebSocket({ text, voice: voiceId, ratePercent, timeoutMs: 4500 });
+        const wav = encodeWavFromPcm16(pcm);
+        const url = URL.createObjectURL(new Blob([wav], { type: 'audio/wav' }));
+        const audio = new Audio(url);
+        audio.onended = () => URL.revokeObjectURL(url);
+        await audio.play();
+        return 'neural';
+      } catch (_) {
+        // Fall back smoothly to local SpeechSynthesis audition
+      }
+    }
+
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined') {
+      await waitForBrowserVoices(1200);
+      const postLoad = detectUtteranceLanguage(text, langCode === 'ar' ? voiceId : '', langCode === 'en' ? voiceId : '', langCode);
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = postLoad.utterLang;
+      if (postLoad.voice) utter.voice = postLoad.voice;
+      utter.rate = Math.max(0.5, Math.min(2.0, 1 + (ratePercent || 0) / 100));
+      utter.onerror = (ev) => {
+        if (postLoad.language === 'ar' && ev && (ev.error === 'language-unavailable' || ev.error === 'voice-unavailable')) {
+          const fb = new SpeechSynthesisUtterance(Engine.ArabicPhoneticTransliterator.transliterate(text));
+          fb.lang = 'en-US';
+          const enVoice = matchBrowserVoice('en', 'en-US-JennyNeural');
+          if (enVoice) fb.voice = enVoice;
+          fb.rate = utter.rate;
+          window.speechSynthesis.speak(fb);
+        }
+      };
+      window.speechSynthesis.speak(utter);
+      return 'local';
+    }
+    throw new Error('Speech synthesis is unavailable in this browser.');
+  }
+
+  function splitMixedLiveText(text) {
+    const str = String(text || '').trim();
+    if (!str) return [];
+    const hasAr = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFC]/.test(str);
+    const hasEn = /[A-Za-z]/.test(str);
+    if (!hasAr || !hasEn) {
+      return [{ text: str, language: hasAr ? 'ar' : 'en' }];
+    }
+
+    const tokens = str.match(/(\s+|[\p{L}\p{N}_-]+|[^\s\p{L}\p{N}_-]+)/gu) || [str];
+    const runs = [];
+    let current = '';
+    let currentLang = '';
+
+    for (const tok of tokens) {
+      const tokAr = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFC]/.test(tok);
+      const tokEn = /[A-Za-z]/.test(tok);
+      const tokLang = tokAr ? 'ar' : tokEn ? 'en' : 'neutral';
+      if (tokLang === 'neutral') {
+        current += tok;
+      } else if (!currentLang || currentLang === tokLang) {
+        current += tok;
+        if (!currentLang) currentLang = tokLang;
+      } else {
+        const trimmed = current.trim();
+        if (trimmed) runs.push({ text: trimmed, language: currentLang });
+        current = tok;
+        currentLang = tokLang;
+      }
+    }
+    const tail = current.trim();
+    if (tail) runs.push({ text: tail, language: currentLang || 'en' });
+    return runs.length > 0 ? runs : [{ text: str, language: hasAr ? 'ar' : 'en' }];
+  }
+
+  function splitLiveSpeechText(text, maxChars = 170) {
+    const cleaned = String(text || '').trim().replace(/\s+/g, ' ');
+    if (!cleaned) return [];
+    if (cleaned.length <= maxChars) return [cleaned];
+    const parts = [];
+    let remaining = cleaned;
+    while (remaining.length > 0) {
+      if (remaining.length <= maxChars) {
+        parts.push(remaining);
+        break;
+      }
+      const win = remaining.slice(0, maxChars);
+      let punctBreak = -1;
+      for (const ch of ['.', '!', '?', '؟', '؛', '،', ',', ';', ':']) {
+        const idx = win.lastIndexOf(ch);
+        if (idx > punctBreak) punctBreak = idx;
+      }
+      const spaceBreak = win.lastIndexOf(' ');
+      const splitAt = punctBreak >= Math.floor(maxChars / 3)
+        ? punctBreak + 1
+        : spaceBreak >= 1
+          ? spaceBreak
+          : maxChars;
+      const head = remaining.slice(0, splitAt).trim();
+      if (head) parts.push(head);
+      remaining = remaining.slice(splitAt).trim();
+    }
+    return parts;
+  }
+
+  function expandLiveSegments(segments) {
+    const expanded = [];
+    for (const seg of segments || []) {
+      if (seg.isSfx) {
+        expanded.push({ ...seg });
+        continue;
+      }
+      const langRuns = splitMixedLiveText(seg.text);
+      for (const run of langRuns) {
+        const pieces = splitLiveSpeechText(run.text, 170);
+        for (const piece of pieces) {
+          const wc = piece.split(/\s+/).filter(Boolean).length;
+          expanded.push({
+            ...seg,
+            text: piece,
+            language: run.language,
+            wordCount: Math.max(1, wc)
+          });
+        }
+      }
+    }
+    return expanded;
   }
 
   // -------------------- Unified Player & Sleep Timer --------------------
@@ -936,8 +1524,13 @@
       this.liveSegments = null;
       this.liveIndex = 0;
       this.liveTimer = null;
+      this.liveWatchdogTimer = null;
+      this.liveTickInterval = null;
+      this.liveKeepAliveInterval = null;
       this.sleepInterval = null;
       this.sleepEndEpoch = 0;
+      this._speakGeneration = 0;
+      this._activeSfxAbort = null;
 
       this.state = {
         mode: 'none', // 'buffer' | 'live' | 'none'
@@ -998,6 +1591,57 @@
       this.audioEl.playbackRate = this.state.playbackSpeed;
     }
 
+    _stopLiveOutputs() {
+      this._speakGeneration++;
+      if (this.liveTimer) {
+        clearTimeout(this.liveTimer);
+        this.liveTimer = null;
+      }
+      if (this.liveWatchdogTimer) {
+        clearTimeout(this.liveWatchdogTimer);
+        this.liveWatchdogTimer = null;
+      }
+      if (this.liveTickInterval) {
+        clearInterval(this.liveTickInterval);
+        this.liveTickInterval = null;
+      }
+      if (this.liveKeepAliveInterval) {
+        clearInterval(this.liveKeepAliveInterval);
+        this.liveKeepAliveInterval = null;
+      }
+      if (this._activeSfxAbort) {
+        this._activeSfxAbort();
+        this._activeSfxAbort = null;
+      }
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+    }
+
+    _startLiveProgressTicker() {
+      if (this.liveTickInterval) clearInterval(this.liveTickInterval);
+      if (this.liveKeepAliveInterval) clearInterval(this.liveKeepAliveInterval);
+      this.liveTickInterval = setInterval(() => {
+        if (this.state.mode !== 'live' || !this.state.isPlaying || !this.liveSegments) return;
+        const nextSegStart = Math.round(((this.liveIndex + 1) / Math.max(1, this.liveSegments.length)) * this.state.durationMs);
+        const stepMs = Math.round(200 * this.state.playbackSpeed);
+        this.state.currentPositionMs = Math.min(nextSegStart, this.state.currentPositionMs + stepMs);
+        this._emit();
+      }, 200);
+      // Guard against Chrome stalling speechSynthesis on longer queues
+      this.liveKeepAliveInterval = setInterval(() => {
+        if (
+          this.state.mode === 'live' &&
+          this.state.isPlaying &&
+          typeof window !== 'undefined' &&
+          'speechSynthesis' in window &&
+          window.speechSynthesis.paused
+        ) {
+          try { window.speechSynthesis.resume(); } catch (_) {}
+        }
+      }, 4500);
+    }
+
     loadBlob(blob, durationHintSec = 0, autoPlay = false) {
       this.stopAndUnload();
       if (!this.audioEl || !blob) return;
@@ -1016,12 +1660,11 @@
     loadLiveSpeechSegments(segments, prefs, customSfxBlob, autoPlay = false) {
       this.stopAndUnload();
       this.state.mode = 'live';
-      this.liveSegments = segments;
+      this.liveSegments = expandLiveSegments(segments);
       this.livePrefs = prefs;
       this.liveCustomSfxBlob = customSfxBlob;
       this.liveIndex = 0;
-      // Estimate ~65ms/char or 380ms/word for scrub bar display
-      const estTotalMs = segments.reduce((acc, s) => {
+      const estTotalMs = this.liveSegments.reduce((acc, s) => {
         if (s.isSfx) return acc + (s.sfxId === 'pause' ? 1500 : 500);
         return acc + Math.max(900, Math.round((s.wordCount || 3) * 420));
       }, 0);
@@ -1045,8 +1688,14 @@
           this.state.error = err.message;
           this._emit();
         });
-      } else if (this.state.mode === 'live') {
+      } else if (this.state.mode === 'live' && this.liveSegments) {
+        if (this.liveIndex >= this.liveSegments.length) {
+          this.liveIndex = 0;
+          this.state.currentPositionMs = 0;
+        }
         this.state.isPlaying = true;
+        this.state.error = null;
+        this._startLiveProgressTicker();
         this._emit();
         this._speakNextLiveSegment();
       }
@@ -1055,6 +1704,7 @@
     async _speakNextLiveSegment() {
       if (this.state.mode !== 'live' || !this.state.isPlaying || !this.liveSegments) return;
       if (this.liveIndex >= this.liveSegments.length) {
+        this._stopLiveOutputs();
         this.state.isPlaying = false;
         this.state.currentPositionMs = this.state.durationMs;
         if (this.state.sleepTimerMode === 'end_of_track') this.cancelSleepTimer();
@@ -1062,73 +1712,101 @@
         return;
       }
 
+      const gen = ++this._speakGeneration;
       const seg = this.liveSegments[this.liveIndex];
       const pct = this.liveIndex / Math.max(1, this.liveSegments.length);
       this.state.currentPositionMs = Math.round(pct * this.state.durationMs);
       this._emit();
 
       if (seg.isSfx) {
-        await playBuiltInOrCustomSfxLive(seg.sfxTag, this.liveCustomSfxBlob);
-        if (this.state.mode === 'live' && this.state.isPlaying) {
-          this.liveIndex++;
-          this._speakNextLiveSegment();
-        }
+        await playBuiltInOrCustomSfxLive(seg.sfxTag, this.liveCustomSfxBlob, this);
+        if (gen !== this._speakGeneration || this.state.mode !== 'live' || !this.state.isPlaying) return;
+        this.liveIndex++;
+        this._speakNextLiveSegment();
         return;
       }
 
-      if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      if (typeof window === 'undefined' || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+        this._stopLiveOutputs();
         this.state.isPlaying = false;
         this.state.error = 'SpeechSynthesis unavailable';
         this._emit();
         return;
       }
 
-      window.speechSynthesis.cancel();
-      const matchedVoice = matchBrowserVoice(
-        seg.language,
-        seg.language === 'ar' ? this.livePrefs.arabicVoice : this.livePrefs.englishVoice
+      await waitForBrowserVoices(1200);
+      if (gen !== this._speakGeneration || this.state.mode !== 'live' || !this.state.isPlaying) return;
+
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+
+      const detected = detectUtteranceLanguage(
+        seg.text,
+        this.livePrefs.arabicVoice,
+        this.livePrefs.englishVoice,
+        seg.language
       );
-      let spokenText = seg.text;
-      let utterLang = seg.language === 'ar' ? 'ar-SA' : 'en-US';
-      let fallbackVoice = matchedVoice;
-      if (!matchedVoice && seg.language === 'ar') {
-        spokenText = Engine.ArabicPhoneticTransliterator.transliterate(seg.text);
-        utterLang = 'en-US';
-        fallbackVoice = matchBrowserVoice('en', this.livePrefs.englishVoice);
-      }
 
-      const utter = new SpeechSynthesisUtterance(spokenText);
-      utter.lang = utterLang;
-      if (fallbackVoice) utter.voice = fallbackVoice;
       const baseRate = Math.max(0.5, Math.min(2.0, 1 + (this.livePrefs.ratePercent || 0) / 100));
-      utter.rate = Math.max(0.5, Math.min(2.0, baseRate * this.state.playbackSpeed));
-      utter.volume = this._effectiveVolume();
+      const effectiveRate = Math.max(0.5, Math.min(2.0, baseRate * this.state.playbackSpeed));
+      const effectiveVol = this._effectiveVolume();
 
-      utter.onend = () => {
-        if (this.state.mode === 'live' && this.state.isPlaying) {
-          this.liveIndex++;
-          const pauseMs =
-            this.livePrefs.mode === 'structured_medical' && this.livePrefs.pacing === 'study' ? 260 : 90;
-          this.liveTimer = setTimeout(() => this._speakNextLiveSegment(), pauseMs);
+      const advance = () => {
+        if (this.liveWatchdogTimer) {
+          clearTimeout(this.liveWatchdogTimer);
+          this.liveWatchdogTimer = null;
         }
+        if (gen !== this._speakGeneration || this.state.mode !== 'live' || !this.state.isPlaying) return;
+        this.liveIndex++;
+        const pauseMs =
+          this.livePrefs.mode === 'structured_medical' && this.livePrefs.pacing === 'study' ? 240 : 80;
+        this.liveTimer = setTimeout(() => {
+          if (gen === this._speakGeneration) this._speakNextLiveSegment();
+        }, pauseMs);
       };
-      utter.onerror = () => {
-        if (this.state.mode === 'live' && this.state.isPlaying) {
-          this.liveIndex++;
-          this._speakNextLiveSegment();
-        }
+
+      const speakWithUtterance = (textToSpeak, langTag, voiceObj, allowPhoneticFallback) => {
+        const utter = new SpeechSynthesisUtterance(textToSpeak);
+        utter.lang = langTag;
+        if (voiceObj) utter.voice = voiceObj;
+        utter.rate = effectiveRate;
+        utter.volume = effectiveVol;
+
+        utter.onend = advance;
+        utter.onerror = (ev) => {
+          if (ev && (ev.error === 'interrupted' || ev.error === 'canceled')) return;
+          if (
+            allowPhoneticFallback &&
+            ev &&
+            (ev.error === 'language-unavailable' || ev.error === 'voice-unavailable')
+          ) {
+            const translit = Engine.ArabicPhoneticTransliterator.transliterate(seg.text);
+            const enVoice = matchBrowserVoice('en', this.livePrefs.englishVoice);
+            speakWithUtterance(translit, 'en-US', enVoice, false);
+            return;
+          }
+          advance();
+        };
+
+        // Inactivity failsafe in case the browser engine drops onend silently
+        if (this.liveWatchdogTimer) clearTimeout(this.liveWatchdogTimer);
+        const maxWaitMs = Math.max(12000, Math.round(textToSpeak.length * 140 / utter.rate));
+        this.liveWatchdogTimer = setTimeout(() => {
+          if (gen !== this._speakGeneration || this.state.mode !== 'live' || !this.state.isPlaying) return;
+          try { window.speechSynthesis.cancel(); } catch (_) {}
+          advance();
+        }, maxWaitMs);
+
+        window.speechSynthesis.speak(utter);
       };
-      window.speechSynthesis.speak(utter);
+
+      speakWithUtterance(seg.text, detected.utterLang, detected.voice, detected.language === 'ar');
     }
 
     pause() {
       if (this.state.mode === 'buffer' && this.audioEl) {
         this.audioEl.pause();
       } else if (this.state.mode === 'live') {
-        if (this.liveTimer) clearTimeout(this.liveTimer);
-        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-        }
+        this._stopLiveOutputs();
       }
       this.state.isPlaying = false;
       this._emit();
@@ -1147,10 +1825,12 @@
         this._emit();
       } else if (this.state.mode === 'live' && this.liveSegments) {
         const ratio = this.state.durationMs > 0 ? clamped / this.state.durationMs : 0;
-        this.liveIndex = Math.min(this.liveSegments.length - 1, Math.floor(ratio * this.liveSegments.length));
+        const maxIdx = Math.max(0, this.liveSegments.length - 1);
+        this.liveIndex = Math.max(0, Math.min(maxIdx, Math.floor(ratio * this.liveSegments.length)));
         this.state.currentPositionMs = clamped;
         if (this.state.isPlaying) {
-          if (this.liveTimer) clearTimeout(this.liveTimer);
+          this._stopLiveOutputs();
+          this._startLiveProgressTicker();
           this._speakNextLiveSegment();
         } else {
           this._emit();
@@ -1165,6 +1845,11 @@
     setSpeed(speed) {
       this.state.playbackSpeed = Math.max(0.5, Math.min(2.0, speed));
       this._applyAudioProps();
+      if (this.state.mode === 'live' && this.state.isPlaying && this.liveSegments) {
+        this._stopLiveOutputs();
+        this._startLiveProgressTicker();
+        this._speakNextLiveSegment();
+      }
       this._emit();
     }
 
@@ -1272,8 +1957,18 @@
     playBuiltInOrCustomSfxLive,
     applyPostProcessingPipeline,
     runResilientBatchSynthesis,
+    synthesizeViaEdgeWebSocket,
+    synthesizeViaProxy,
+    probeEdgeProxy,
+    getDefaultSameOriginProxyUrl,
     getBrowserVoices,
+    waitForBrowserVoices,
+    unlockSpeechSynthesis,
     matchBrowserVoice,
+    detectUtteranceLanguage,
+    splitMixedLiveText,
+    auditionVoice,
+    expandLiveSegments,
     StudioAudioPlayerController
   };
 });
