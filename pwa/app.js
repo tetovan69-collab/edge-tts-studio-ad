@@ -75,7 +75,10 @@
     selectedFolderColor: Engine.StudioFolderColorOptions[0].hex,
     movingProjectId: null,
     saveDialogTarget: null, // { type: 'audio' | 'srt', jobId, blob?, srtContent? }
-    diagnosticReport: null
+    diagnosticReport: null,
+    pendingProUnlockAction: null,
+    pendingProUnlockFeature: null,
+    proUnlockTickerId: null
   };
 
   let toastTimer = null;
@@ -170,6 +173,7 @@
     renderInspector();
     renderSavedJobs();
     renderDiagnosticsReport();
+    updateProUnlockUi();
   }
 
   function renderOnlineState() {
@@ -355,6 +359,117 @@
       $('customSfxNameLabel').classList.add('hidden');
       $('btnClearCustomSfx').classList.add('hidden');
     }
+    updateProUnlockUi();
+  }
+
+  // -------------------- Pro Feature 2-Hour Ad Unlock System --------------------
+  const PRO_UNLOCK_STORAGE_KEY = 'edge_tts_pro_unlock_until_v1';
+
+  function getProUnlockDurationMs() {
+    const cfg = window.STUDIO_AD_CONFIG;
+    const ms = cfg && Number(cfg.unlockDurationMs);
+    return Number.isFinite(ms) && ms > 0 ? ms : 2 * 60 * 60 * 1000;
+  }
+
+  function getProUnlockRemainingMs() {
+    try {
+      const raw = localStorage.getItem(PRO_UNLOCK_STORAGE_KEY);
+      if (!raw) return 0;
+      const until = Number(raw);
+      if (!Number.isFinite(until)) {
+        localStorage.removeItem(PRO_UNLOCK_STORAGE_KEY);
+        return 0;
+      }
+      const rem = until - Date.now();
+      if (rem <= 0) {
+        localStorage.removeItem(PRO_UNLOCK_STORAGE_KEY);
+        return 0;
+      }
+      return rem;
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  function isProUnlocked() {
+    return getProUnlockRemainingMs() > 0;
+  }
+
+  function formatProCountdown(ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function updateProUnlockUi() {
+    const lang = appState.prefs.uiLang;
+    const rem = getProUnlockRemainingMs();
+    const unlocked = rem > 0;
+    const badgeLabel = unlocked ? `✓ ${formatProCountdown(rem)}` : t(lang, 'proLockedBadge');
+
+    ['srtProBadge', 'podcastBoostProBadge'].forEach((id) => {
+      const el = $(id);
+      if (!el) return;
+      el.textContent = badgeLabel;
+      el.classList.toggle('unlocked', unlocked);
+    });
+
+    document.querySelectorAll('.dynamic-srt-badge').forEach((el) => {
+      el.textContent = unlocked ? '✓' : 'PRO';
+      el.classList.toggle('unlocked', unlocked);
+    });
+  }
+
+  function ensureProUnlockTicker() {
+    if (appState.proUnlockTickerId) {
+      clearInterval(appState.proUnlockTickerId);
+      appState.proUnlockTickerId = null;
+    }
+    if (!isProUnlocked()) return;
+    appState.proUnlockTickerId = setInterval(() => {
+      if (!isProUnlocked()) {
+        clearInterval(appState.proUnlockTickerId);
+        appState.proUnlockTickerId = null;
+        if (appState.prefs.masteringLevel === 'podcast_boost') {
+          appState.prefs = { ...appState.prefs, masteringLevel: 'standard' };
+          Store.savePreferences(appState.prefs);
+          syncSettingsUi();
+        }
+        updateProUnlockUi();
+        showToast(t(appState.prefs.uiLang, 'proExpiredToast'));
+      } else {
+        updateProUnlockUi();
+      }
+    }, 1000);
+  }
+
+  function grantProUnlockTwoHours() {
+    const expiresAt = Date.now() + getProUnlockDurationMs();
+    try {
+      localStorage.setItem(PRO_UNLOCK_STORAGE_KEY, String(expiresAt));
+    } catch (_) {}
+    updateProUnlockUi();
+    ensureProUnlockTicker();
+    return expiresAt;
+  }
+
+  function openProUnlockModal(featureKey, onUnlocked) {
+    const lang = appState.prefs.uiLang;
+    appState.pendingProUnlockFeature = featureKey;
+    appState.pendingProUnlockAction = typeof onUnlocked === 'function' ? onUnlocked : null;
+    const labelKey = featureKey === 'srt' ? 'proUnlockFeatureSrt' : 'proUnlockFeaturePodcast';
+    $('proUnlockFeatureName').textContent = t(lang, labelKey);
+    openModal('proUnlockModal');
+  }
+
+  function requireProUnlock(featureKey, onUnlocked) {
+    if (isProUnlocked()) {
+      return Promise.resolve(typeof onUnlocked === 'function' ? onUnlocked() : undefined);
+    }
+    openProUnlockModal(featureKey, onUnlocked);
+    return Promise.resolve(false);
   }
 
   function updatePrefs(patch) {
@@ -379,12 +494,18 @@
   }
   function closeModal(modalId) {
     $(modalId).classList.add('hidden');
+    if (modalId === 'proUnlockModal') {
+      appState.pendingProUnlockAction = null;
+      appState.pendingProUnlockFeature = null;
+    }
     const anyOpen = document.querySelector('.sheet-modal:not(.hidden), .center-modal:not(.hidden)');
     if (!anyOpen) $('modalBackdrop').classList.add('hidden');
   }
   function closeAllModals() {
     document.querySelectorAll('.sheet-modal, .center-modal').forEach((m) => m.classList.add('hidden'));
     $('modalBackdrop').classList.add('hidden');
+    appState.pendingProUnlockAction = null;
+    appState.pendingProUnlockFeature = null;
   }
 
   // -------------------- Auto-Tashkeel Action --------------------
@@ -1073,7 +1194,7 @@
             ${hasBlob ? `<button type="button" class="chip-btn chip-btn-primary" data-job-act="play">${ICONS.play} ${esc(t(lang, 'actionPlay'))}</button>` : ''}
             ${canLiveReplay ? `<button type="button" class="chip-btn chip-btn-primary" data-job-act="replayLive">${ICONS.play} ${esc(t(lang, 'actionLiveReplay'))}</button>` : ''}
             ${hasBlob ? `<button type="button" class="chip-btn" data-job-act="save">${esc(t(lang, 'playerSaveBtn'))}</button>` : ''}
-            ${job.srtContent ? `<button type="button" class="chip-btn" data-job-act="srt">SRT</button>` : ''}
+            ${job.srtContent ? `<button type="button" class="chip-btn" data-job-act="srt">SRT <span class="pro-badge dynamic-srt-badge ${isProUnlocked() ? 'unlocked' : ''}">${isProUnlocked() ? '✓' : 'PRO'}</span></button>` : ''}
             <button type="button" class="chip-btn" data-job-act="load">${esc(t(lang, 'actionLoadText'))}</button>
             ${job.canResume ? `<button type="button" class="chip-btn" data-job-act="resume">${esc(t(lang, 'actionResume'))}</button>` : ''}
             <button type="button" class="chip-btn chip-btn-danger" data-job-act="delete">${esc(t(lang, 'actionDelete'))}</button>
@@ -1117,7 +1238,7 @@
         } else if (act === 'save' && job.audioBlob) {
           openSaveDialog('audio', job.jobId, job.audioBlob);
         } else if (act === 'srt' && job.srtContent) {
-          openSaveDialog('srt', job.jobId, null, job.srtContent);
+          requireProUnlock('srt', () => openSaveDialog('srt', job.jobId, null, job.srtContent));
         } else if (act === 'load') {
           appState.tashkeelUndoText = null;
           $('btnUndoTashkeel').classList.add('hidden');
@@ -1436,7 +1557,7 @@
           <div class="job-actions-row">
             <button type="button" class="chip-btn chip-btn-primary" data-proj-act="open">${esc(t(lang, 'actionOpenEditor'))}</button>
             ${p.audioBlob ? `<button type="button" class="chip-btn" data-proj-act="exportAudio">${esc(t(lang, 'actionExportAudio'))}</button>` : ''}
-            ${p.srtContent ? `<button type="button" class="chip-btn" data-proj-act="exportSrt">SRT</button>` : ''}
+            ${p.srtContent ? `<button type="button" class="chip-btn" data-proj-act="exportSrt">SRT <span class="pro-badge dynamic-srt-badge ${isProUnlocked() ? 'unlocked' : ''}">${isProUnlocked() ? '✓' : 'PRO'}</span></button>` : ''}
             <button type="button" class="chip-btn" data-proj-act="move">${esc(t(lang, 'actionMoveFolder'))}</button>
             <button type="button" class="chip-btn chip-btn-danger" data-proj-act="delete">${esc(t(lang, 'actionDelete'))}</button>
           </div>
@@ -1482,7 +1603,7 @@
         } else if (act === 'exportAudio' && proj.audioBlob) {
           openSaveDialog('audio', proj.id, proj.audioBlob);
         } else if (act === 'exportSrt' && proj.srtContent) {
-          openSaveDialog('srt', proj.id, null, proj.srtContent);
+          requireProUnlock('srt', () => openSaveDialog('srt', proj.id, null, proj.srtContent));
         } else if (act === 'move') {
           openMoveFolderModal(proj);
         } else if (act === 'delete') {
@@ -1638,6 +1759,10 @@
   }
 
   function openSaveDialog(type, jobId, blob = null, srtContent = '') {
+    if (type === 'srt' && !isProUnlocked()) {
+      requireProUnlock('srt', () => openSaveDialog(type, jobId, blob, srtContent));
+      return;
+    }
     appState.saveDialogTarget = { type, jobId, blob, srtContent };
     $('saveFileModalTitle').textContent = t(appState.prefs.uiLang, type === 'audio' ? 'saveDialogTitleAudio' : 'saveDialogTitleSrt');
     const shortId = String(jobId || 'studio').slice(0, 8);
@@ -1821,8 +1946,16 @@
     });
     document.querySelectorAll('#masteringLevelGrid [data-mastering]').forEach((b) =>
       b.addEventListener('click', async () => {
-        updatePrefs({ masteringLevel: b.dataset.mastering });
-        await reapplyBgmAndMasteringOnBuffer();
+        const targetLevel = b.dataset.mastering;
+        const applyLevel = async () => {
+          updatePrefs({ masteringLevel: targetLevel });
+          await reapplyBgmAndMasteringOnBuffer();
+        };
+        if (targetLevel === 'podcast_boost' && !isProUnlocked()) {
+          requireProUnlock('podcast_boost', applyLevel);
+          return;
+        }
+        await applyLevel();
       })
     );
 
@@ -1871,7 +2004,9 @@
     });
     $('btnPlayerSrt').addEventListener('click', () => {
       const r = appState.currentResult;
-      if (r && r.srtContent) openSaveDialog('srt', r.jobId, null, r.srtContent);
+      if (r && r.srtContent) {
+        requireProUnlock('srt', () => openSaveDialog('srt', r.jobId, null, r.srtContent));
+      }
     });
     $('btnPlayerShare').addEventListener('click', async () => {
       const r = appState.currentResult;
@@ -1972,6 +2107,23 @@
     $('btnRefreshJobs').addEventListener('click', loadStoredCollections);
     $('btnRunDiagnostics').addEventListener('click', runDiagnosticsProbe);
 
+    $('btnConfirmProUnlock').addEventListener('click', async () => {
+      const cfg = window.STUDIO_AD_CONFIG || {};
+      const directUrl = typeof cfg.directLinkUrl === 'string' ? cfg.directLinkUrl.trim() : '';
+      if (directUrl && /^https?:\/\//i.test(directUrl)) {
+        try {
+          window.open(directUrl, '_blank', 'noopener,noreferrer');
+        } catch (_) {}
+      }
+      const nextAction = appState.pendingProUnlockAction;
+      grantProUnlockTwoHours();
+      closeModal('proUnlockModal');
+      showToast(t(appState.prefs.uiLang, 'proUnlockToast'));
+      if (typeof nextAction === 'function') {
+        await nextAction();
+      }
+    });
+
     document.querySelectorAll('[data-close-modal]').forEach((b) =>
       b.addEventListener('click', () => closeModal(b.dataset.closeModal))
     );
@@ -1980,6 +2132,10 @@
 
   // -------------------- Initialization --------------------
   async function init() {
+    if (!isProUnlocked() && appState.prefs.masteringLevel === 'podcast_boost') {
+      appState.prefs = { ...appState.prefs, masteringLevel: 'standard' };
+      Store.savePreferences(appState.prefs);
+    }
     $('manuscriptInput').value = appState.text;
 
     const [bgmMedia, sfxMedia] = await Promise.all([
@@ -1998,6 +2154,8 @@
     bindEvents();
     syncSettingsUi();
     applyThemeAndLocalization();
+    ensureProUnlockTicker();
+    updateProUnlockUi();
     await loadStoredCollections();
 
     if ('serviceWorker' in navigator) {

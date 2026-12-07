@@ -323,6 +323,93 @@ button, input, textarea, select { font-family: inherit; }
   font-weight: 700;
 }
 
+/* ==================== 300x250 RECTANGLE AD (PROGRESS & SAVE MODAL) ==================== */
+.ad-rect-300x250-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin: 6px 0 2px;
+}
+.ad-rect-300x250-slot {
+  width: min(300px, 100%);
+  height: 250px;
+  border-radius: 12px;
+  border: 1px dashed var(--border);
+  background: var(--surface-variant);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-align: center;
+}
+
+/* ==================== PRO UNLOCK BADGES & MODAL ==================== */
+.pro-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+}
+.pro-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  background: color-mix(in srgb, var(--tertiary) 22%, transparent);
+  color: var(--tertiary);
+  border: 1px solid color-mix(in srgb, var(--tertiary) 45%, transparent);
+  flex-shrink: 0;
+}
+.pro-badge.unlocked {
+  background: color-mix(in srgb, var(--secondary) 20%, transparent);
+  color: var(--secondary);
+  border-color: color-mix(in srgb, var(--secondary) 45%, transparent);
+}
+.pro-unlock-hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pro-unlock-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--tertiary) 20%, transparent);
+  color: var(--tertiary);
+  flex-shrink: 0;
+}
+.pro-perks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-variant);
+}
+.pro-perk-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
 /* ==================== HERO CARD & TIPS ==================== */
 .hero-card {
   position: relative;
@@ -1099,7 +1186,7 @@ button, input, textarea, select { font-family: inherit; }
   transform: translate(-50%, -50%);
   z-index: 70;
   width: min(440px, calc(100vw - 32px));
-  max-height: 80dvh;
+  max-height: 88dvh;
   overflow-y: auto;
   background: var(--surface);
   border: 1px solid var(--border);

@@ -209,7 +209,18 @@
       auditionUnavailable: 'Voice preview unavailable in this browser.',
       adBannerDesktop970x90: 'Desktop Ad Space 970×90',
       adBannerTablet728x90: 'Tablet Ad Space 728×90',
-      adBannerMobile320x100: 'Mobile Ad Space 320×100'
+      adBannerMobile320x100: 'Mobile Ad Space 320×100',
+      adSquareLabel300x250: 'Ad Space 300×250',
+      proLockedBadge: 'PRO 🔒',
+      proUnlockModalTitle: 'Unlock Pro Features Free',
+      proUnlockModalDesc: 'Support Studio by opening one sponsor link to unlock both Pro tools free for 2 full hours.',
+      proUnlockFeatureSrt: 'Requested: Export SRT Subtitles',
+      proUnlockFeaturePodcast: 'Requested: Podcast Boost Pro Mastering',
+      proUnlockPerk1: 'Export synchronized SRT Subtitles (.srt)',
+      proUnlockPerk2: 'Podcast Boost Pro Mastering (YouTube & TikTok)',
+      proUnlockCta: 'Unlock Free for 2 Hours',
+      proUnlockToast: 'Pro features unlocked for 2 hours!',
+      proExpiredToast: '2-hour Pro unlock expired. Unlock free again anytime.'
     },
     ar: {
       appName: 'استوديو Edge TTS',
@@ -414,7 +425,18 @@
       auditionUnavailable: 'معاينة الصوت غير متوفرة حالياً.',
       adBannerDesktop970x90: 'مساحة إعلانية للكمبيوتر 970×90',
       adBannerTablet728x90: 'مساحة إعلانية للتابلت 728×90',
-      adBannerMobile320x100: 'مساحة إعلانية للموبايل 320×100'
+      adBannerMobile320x100: 'مساحة إعلانية للموبايل 320×100',
+      adSquareLabel300x250: 'مساحة إعلانية 300×250',
+      proLockedBadge: 'PRO 🔒',
+      proUnlockModalTitle: 'فتح المميزات الاحترافية مجاناً',
+      proUnlockModalDesc: 'ادعم التطبيق بفتح رابط دعائي واحد ليتم تفعيل جميع الأدوات الاحترافية مجاناً لمدة ساعتين كاملتين.',
+      proUnlockFeatureSrt: 'الميزة المطلوبة: تصدير ملف الترجمة SRT',
+      proUnlockFeaturePodcast: 'الميزة المطلوبة: تعزيز البودكاست / الماسترينج المتقدم',
+      proUnlockPerk1: 'تصدير ملفات الترجمة المتزامنة (.srt)',
+      proUnlockPerk2: 'الماسترينج المتقدم Podcast Boost (لليوتيوب وتيك توك)',
+      proUnlockCta: 'فتح مجاناً لمدة ساعتين',
+      proUnlockToast: 'تم تفعيل المميزات الاحترافية مجاناً لمدة ساعتين!',
+      proExpiredToast: 'انتهت مدة التفعيل المجاني (ساعتان). يمكنك إعادة الفتح في أي وقت.'
     }
   };
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'edge-tts-studio-pwa-v6';
+const CACHE_NAME = 'edge-tts-studio-pwa-v7';
 const ASSETS = [
   './',
   './index.html',
