@@ -1,33 +1,19 @@
-const CACHE_NAME = 'edge-tts-studio-pwa-v8';
-const ASSETS = [
-  './',
-  './index.html',
-  './styles.css',
-  './engine.js',
-  './storage.js',
-  './audio.js',
-  './i18n.js',
-  './app.js',
-  './manifest.json',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/apple-touch-icon.png',
-  './icons/studio-banner.jpg'
-];
+/**
+ * Network-Only Service Worker (Offline caching deliberately disabled).
+ * Deletes all previously cached entries on install/activate and always
+ * forwards every request straight to the live network with zero cache fallback.
+ */
+
+function purgeAllCaches() {
+  return caches.keys().then((keys) => Promise.all(keys.map((key) => caches.delete(key))));
+}
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
-  );
+  event.waitUntil(purgeAllCaches().then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches
-      .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+  event.waitUntil(purgeAllCaches().then(() => self.clients.claim()));
 });
 
 self.addEventListener('fetch', (event) => {
@@ -38,22 +24,9 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) {
     return;
   }
-  if (url.pathname.includes('/api/')) {
-    return;
-  }
 
+  // Strict Network-Only: never read from or write to CacheStorage.
   event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-      return fetch(request)
-        .then((response) => {
-          if (response && response.status === 200 && response.type === 'basic') {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(() => caches.match('./index.html'));
-    })
+    fetch(new Request(request, { cache: 'no-store' }))
   );
 });

@@ -78,7 +78,10 @@
     diagnosticReport: null,
     pendingProUnlockAction: null,
     pendingProUnlockFeature: null,
-    proUnlockTickerId: null
+    proUnlockTickerId: null,
+    isRemoteDisabled: false,
+    hasBootstrappedStudio: false,
+    remoteConfigTimerId: null
   };
 
   let toastTimer = null;
@@ -89,6 +92,122 @@
     el.classList.remove('hidden');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+  }
+
+  // -------------------- Remote Kill Switch (config.json) --------------------
+  function activateRemoteKillSwitch(message) {
+    appState.isRemoteDisabled = true;
+
+    if (appState.abortController) {
+      try {
+        appState.abortController.abort();
+      } catch (_) {}
+    }
+    try {
+      player.stopAndUnload();
+    } catch (_) {}
+    if ('speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch (_) {}
+    }
+    try {
+      closeAllModals();
+    } catch (_) {}
+
+    const toast = $('toastBanner');
+    if (toast) toast.classList.add('hidden');
+
+    const shell = $('appShell');
+    if (shell) {
+      shell.classList.add('hidden');
+      shell.setAttribute('aria-hidden', 'true');
+    }
+
+    const msgEl = $('remoteKillMessage');
+    if (msgEl) {
+      const cleanMsg = typeof message === 'string' && message.trim()
+        ? message.trim()
+        : 'التطبيق متوقف حالياً للصيانة.';
+      msgEl.textContent = cleanMsg;
+    }
+
+    const overlay = $('remoteKillOverlay');
+    if (overlay) {
+      overlay.classList.remove('hidden');
+    }
+  }
+
+  function deactivateRemoteKillSwitch() {
+    const wasDisabled = appState.isRemoteDisabled;
+    appState.isRemoteDisabled = false;
+
+    const overlay = $('remoteKillOverlay');
+    if (overlay) overlay.classList.add('hidden');
+
+    const shell = $('appShell');
+    if (shell) {
+      shell.classList.remove('hidden');
+      shell.removeAttribute('aria-hidden');
+    }
+
+    if (wasDisabled && !appState.hasBootstrappedStudio) {
+      window.location.reload();
+    }
+  }
+
+  async function checkRemoteConfigStatus() {
+    try {
+      const response = await fetch(`./config.json?_=${Date.now()}`, {
+        method: 'GET',
+        cache: 'no-store',
+        headers: {
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          Pragma: 'no-cache'
+        }
+      });
+      if (!response.ok) return !appState.isRemoteDisabled;
+      const data = await response.json();
+      if (data && data.enabled === false) {
+        activateRemoteKillSwitch(data.message);
+        return false;
+      }
+      if (appState.isRemoteDisabled) {
+        deactivateRemoteKillSwitch();
+      }
+      return true;
+    } catch (_) {
+      return !appState.isRemoteDisabled;
+    }
+  }
+
+  function bindRemoteKillSwitchListeners() {
+    const retryBtn = $('btnRetryRemoteConfig');
+    if (retryBtn && !retryBtn.dataset.boundRemote) {
+      retryBtn.dataset.boundRemote = '1';
+      retryBtn.addEventListener('click', async () => {
+        retryBtn.disabled = true;
+        try {
+          await checkRemoteConfigStatus();
+        } finally {
+          retryBtn.disabled = false;
+        }
+      });
+    }
+
+    if (!appState.remoteConfigTimerId) {
+      window.addEventListener('focus', () => {
+        checkRemoteConfigStatus();
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          checkRemoteConfigStatus();
+        }
+      });
+      appState.remoteConfigTimerId = setInterval(() => {
+        checkRemoteConfigStatus();
+      }, 60 * 1000);
+    }
   }
 
   // -------------------- Audio Player Controller --------------------
@@ -2161,6 +2280,25 @@
 
   // -------------------- Initialization --------------------
   async function init() {
+    // Purge any legacy browser caches so the app never runs offline from stale assets
+    if ('caches' in window) {
+      caches.keys()
+        .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+        .catch(() => {});
+    }
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker
+        .register('./sw.js', { updateViaCache: 'none' })
+        .then((reg) => reg.update().catch(() => {}))
+        .catch(() => {});
+    }
+
+    bindRemoteKillSwitchListeners();
+    const isEnabled = await checkRemoteConfigStatus();
+    if (!isEnabled) {
+      return;
+    }
+
     if (!isProUnlocked() && appState.prefs.masteringLevel === 'podcast_boost') {
       appState.prefs = { ...appState.prefs, masteringLevel: 'standard' };
       Store.savePreferences(appState.prefs);
@@ -2186,10 +2324,7 @@
     ensureProUnlockTicker();
     updateProUnlockUi();
     await loadStoredCollections();
-
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
+    appState.hasBootstrappedStudio = true;
   }
 
   init();

@@ -1401,3 +1401,59 @@ button, input, textarea, select { font-family: inherit; }
     bottom: calc(var(--bottom-ad-height) + 14px + env(safe-area-inset-bottom, 0px));
   }
 }
+
+/* ==================== REMOTE KILL SWITCH OVERLAY ==================== */
+.remote-kill-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--bg);
+}
+.remote-kill-card {
+  width: min(460px, 100%);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 28px 24px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+.remote-kill-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--error) 14%, transparent);
+  color: var(--error);
+}
+.remote-kill-icon svg {
+  width: 34px;
+  height: 34px;
+}
+.remote-kill-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text);
+}
+.remote-kill-message {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+.remote-kill-retry-btn {
+  margin-top: 6px;
+  min-width: 180px;
+  min-height: 44px;
+}
+

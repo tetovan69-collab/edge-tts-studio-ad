@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <div class="app-shell">
+  <div class="app-shell" id="appShell">
     <!-- Top App Bar (matches Android StudioApp TopAppBar) -->
     <header class="top-app-bar" id="topAppBar">
       <div class="top-bar-inner">
@@ -987,6 +987,21 @@
       <button type="button" class="hero-btn hero-btn-primary" id="btnConfirmProUnlock">
         <svg class="ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 17c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6-9h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6h1.9c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm0 12H6V10h12v10z"/></svg>
         <span data-i18n="proUnlockCta">Unlock Free for 2 Hours</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== مفتاح الإيقاف عن بُعد (REMOTE KILL SWITCH) ==================== -->
+  <!-- يتم التحكم فيه عبر ملف pwa/config.json: عند تغيير enabled إلى false يتوقف التطبيق وتظهر هذه الشاشة -->
+  <div id="remoteKillOverlay" class="remote-kill-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="remoteKillTitle">
+    <div class="remote-kill-card" dir="auto">
+      <div class="remote-kill-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+      </div>
+      <h2 class="remote-kill-title" id="remoteKillTitle">الموقع متوقف مؤقتاً</h2>
+      <p class="remote-kill-message" id="remoteKillMessage">التطبيق متوقف حالياً للصيانة.</p>
+      <button type="button" class="hero-btn hero-btn-primary remote-kill-retry-btn" id="btnRetryRemoteConfig">
+        تحديث الحالة
       </button>
     </div>
   </div>
