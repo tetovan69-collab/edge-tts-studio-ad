@@ -1,5 +1,6 @@
 :root {
-  --bottom-ad-height: 50px;
+  --bottom-ad-height: 100px;
+  --main-bottom-padding: 115px;
   --bottom-nav-height: 64px;
   --top-bar-height: 60px;
   --font-sans: 'Plus Jakarta Sans', 'Cairo', system-ui, -apple-system, sans-serif;
@@ -213,8 +214,8 @@ button, input, textarea, select { font-family: inherit; }
   flex: 1;
   min-width: 0;
   padding: 16px;
-  /* Reserve full bottom padding for Mobile Bottom Nav + Fixed 50px Bottom Ad Bar */
-  padding-bottom: calc(var(--bottom-ad-height) + var(--bottom-nav-height) + 28px + env(safe-area-inset-bottom, 0px));
+  /* Reserve 115px bottom clearance + Mobile Bottom Nav so fixed bottom banner never covers buttons/text */
+  padding-bottom: calc(var(--main-bottom-padding) + var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
 }
 .tab-panel { display: none; flex-direction: column; gap: 14px; }
 .tab-panel.active { display: flex; }
@@ -252,7 +253,8 @@ button, input, textarea, select { font-family: inherit; }
 }
 .nav-glyph { font-size: 1.1rem; line-height: 1; }
 
-/* ==================== FIXED 320x50 BOTTOM AD CONTAINER ==================== */
+/* ==================== FIXED RESPONSIVE BOTTOM AD CONTAINER ==================== */
+/* Desktop (>992px): 970x90 | Tablet (768px..992px): 728x90 | Mobile (<768px): 320x100 */
 .bottom-ad-container {
   position: fixed;
   left: 0;
@@ -267,21 +269,49 @@ button, input, textarea, select { font-family: inherit; }
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
   box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.2);
 }
-.bottom-ad-slot-inner {
-  width: min(320px, calc(100vw - 16px));
-  height: 44px;
-  border-radius: 8px;
-  border: 1px dashed var(--border);
-  background: var(--surface-variant);
-  display: flex;
+.bottom-ad-slot {
+  display: none;
   align-items: center;
   justify-content: center;
   gap: 8px;
+  border-radius: 8px;
+  border: 1px dashed var(--border);
+  background: var(--surface-variant);
   color: var(--text-muted);
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 600;
+  max-width: 100%;
+}
+/* Mobile (< 768px): 320x100 Banner */
+.bottom-ad-mobile {
+  display: flex;
+  width: min(320px, calc(100vw - 12px));
+  height: 100px;
+}
+/* Tablet (768px .. 992px): 728x90 Banner */
+.bottom-ad-tablet {
+  width: 728px;
+  height: 90px;
+}
+/* Desktop (> 992px): 970x90 Banner */
+.bottom-ad-desktop {
+  width: 970px;
+  height: 90px;
+}
+@media (min-width: 768px) and (max-width: 992px) {
+  :root { --bottom-ad-height: 90px; }
+  .bottom-ad-mobile { display: none; }
+  .bottom-ad-tablet { display: flex; }
+  .bottom-ad-desktop { display: none; }
+}
+@media (min-width: 993px) {
+  :root { --bottom-ad-height: 90px; }
+  .bottom-ad-mobile { display: none; }
+  .bottom-ad-tablet { display: none; }
+  .bottom-ad-desktop { display: flex; }
 }
 .bottom-ad-tag {
   padding: 2px 7px;
@@ -1176,7 +1206,8 @@ button, input, textarea, select { font-family: inherit; }
   .nav-rail { display: flex; }
   .main-scroll {
     padding: 20px 24px;
-    padding-bottom: calc(var(--bottom-ad-height) + 28px + env(safe-area-inset-bottom, 0px));
+    /* 115px bottom padding prevents the fixed 90px bottom banner from overlapping buttons or text */
+    padding-bottom: calc(var(--main-bottom-padding) + env(safe-area-inset-bottom, 0px));
   }
   .toast-banner {
     bottom: calc(var(--bottom-ad-height) + 14px + env(safe-area-inset-bottom, 0px));

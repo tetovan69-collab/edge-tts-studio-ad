@@ -207,7 +207,9 @@
       auditionBtn: 'Preview',
       auditionPlaying: 'Playing voice preview...',
       auditionUnavailable: 'Voice preview unavailable in this browser.',
-      adBannerLabel: 'Ad Space 320×50'
+      adBannerDesktop970x90: 'Desktop Ad Space 970×90',
+      adBannerTablet728x90: 'Tablet Ad Space 728×90',
+      adBannerMobile320x100: 'Mobile Ad Space 320×100'
     },
     ar: {
       appName: 'استوديو Edge TTS',
@@ -410,7 +412,9 @@
       auditionBtn: 'معاينة',
       auditionPlaying: 'جارٍ معاينة الصوت...',
       auditionUnavailable: 'معاينة الصوت غير متوفرة حالياً.',
-      adBannerLabel: 'مساحة إعلانية 320×50'
+      adBannerDesktop970x90: 'مساحة إعلانية للكمبيوتر 970×90',
+      adBannerTablet728x90: 'مساحة إعلانية للتابلت 728×90',
+      adBannerMobile320x100: 'مساحة إعلانية للموبايل 320×100'
     }
   };
 

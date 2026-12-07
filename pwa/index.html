@@ -693,7 +693,7 @@
       </main>
     </div>
 
-    <!-- Mobile Bottom Navigation Bar (sits cleanly above fixed 320x50 bottom ad) -->
+    <!-- Mobile Bottom Navigation Bar (sits cleanly above responsive fixed bottom ad) -->
     <nav class="bottom-nav-bar" aria-label="Bottom Navigation">
       <button type="button" class="bottom-nav-item active" data-tab="studio">
         <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 18h2V6H7v12zm4 4h2V2h-2v20zm-8-8h2v-4H3v4zm12 4h2V6h-2v12zm4-8v4h2v-4h-2z"/></svg>
@@ -713,12 +713,24 @@
       </button>
     </nav>
 
-    <!-- Fixed 50px Bottom Ad Container (320x50 Banner Slot) -->
+    <!-- Fixed Responsive Bottom Ad Container (970x90 Desktop / 728x90 Tablet / 320x100 Mobile) -->
     <aside id="bottomAdContainer" class="bottom-ad-container" aria-label="Banner Advertisement Container">
-      <!-- AD_SLOT_HERE: Insert Google AdSense / AdMob Web Banner (320x50) code inside this container -->
-      <div class="bottom-ad-slot-inner" id="bottomAdSlot320x50">
-        <span class="bottom-ad-tag">AD · 320×50</span>
-        <span class="bottom-ad-placeholder-text" data-i18n="adBannerLabel">Ad Space 320×50</span>
+      <!-- AD_SLOT_DESKTOP_970x90: ضع كود إعلان شاشات الكمبيوتر (أكبر من 992px) بمقاس 970×90 هنا -->
+      <div class="bottom-ad-slot bottom-ad-desktop" id="bottomAdSlot970x90">
+        <span class="bottom-ad-tag">AD · 970×90</span>
+        <span class="bottom-ad-placeholder-text" data-i18n="adBannerDesktop970x90">Desktop Ad Space 970×90</span>
+      </div>
+
+      <!-- AD_SLOT_TABLET_728x90: ضع كود إعلان شاشات التابلت (بين 768px و 992px) بمقاس 728×90 هنا -->
+      <div class="bottom-ad-slot bottom-ad-tablet" id="bottomAdSlot728x90">
+        <span class="bottom-ad-tag">AD · 728×90</span>
+        <span class="bottom-ad-placeholder-text" data-i18n="adBannerTablet728x90">Tablet Ad Space 728×90</span>
+      </div>
+
+      <!-- AD_SLOT_MOBILE_320x100: ضع كود إعلان شاشات الموبايل (أقل من 768px) بمقاس 320×100 هنا -->
+      <div class="bottom-ad-slot bottom-ad-mobile" id="bottomAdSlot320x100">
+        <span class="bottom-ad-tag">AD · 320×100</span>
+        <span class="bottom-ad-placeholder-text" data-i18n="adBannerMobile320x100">Mobile Ad Space 320×100</span>
       </div>
     </aside>
   </div>
