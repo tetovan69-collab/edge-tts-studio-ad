@@ -107,7 +107,25 @@
     { hex: '#2563EB', labelEn: 'Royal Blue', labelAr: 'أزرق ملكي' }
   ];
 
+  const DEFAULT_MANUSCRIPT_TEXT = `Welcome to Text to Voice Online, your smart bilingual voice generator.
+مرحباً بك في Text to Voice Online، حيث تتحول النصوص إلى أصوات بشرية طبيعية.
+Artificial intelligence seamlessly switches between English and Arabic pronunciation.
+يقوم الذكاء الاصطناعي بالتبديل التلقائي والسلس بين النطق الإنجليزي والعربي في نفس الجملة.
+You can import PDF or Word files, add background music, and export high-quality audio.
+يمكنك استيراد ملفات الوورد والبي دي إف، وإضافة موسيقى خلفية، وتصدير الصوت بجودة احترافية.
+Try pressing the generate button now to hear the difference!
+جرب الضغط على زر توليد الصوت الآن لتسمع الفرق بنفسك!`;
+
   const PresetsCatalog = [
+    {
+      id: 'bilingual-welcome-demo',
+      title: 'Text to Voice Online — Bilingual Demo',
+      titleAr: 'Text to Voice Online — عرض تجريبي ثنائي اللغة',
+      description: 'Alternating English and Arabic sentences demonstrating instant bilingual AI switching',
+      descriptionAr: 'أسطر متناوبة بالإنجليزية والعربية لاختبار النطق التلقائي ثنائي اللغة',
+      mode: TtsMode.AUTO_BILINGUAL,
+      content: DEFAULT_MANUSCRIPT_TEXT
+    },
     {
       id: 'iv-therapy-lecture',
       title: 'IV Therapy & Pediatric Nursing Notes',
@@ -1943,6 +1961,7 @@ Speech technology continues to bridge cultural and linguistic divides across the
     MasteringLevel,
     CatalogVoices,
     StudioFolderColorOptions,
+    DEFAULT_MANUSCRIPT_TEXT,
     PresetsCatalog,
     SfxTypes,
     SfxCatalog,

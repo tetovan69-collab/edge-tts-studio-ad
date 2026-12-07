@@ -109,13 +109,14 @@ button, input, textarea, select { font-family: inherit; }
   gap: var(--ui-gap);
 }
 .brand-cluster { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.brand-icon {
-  width: 34px;
-  height: 34px;
+.brand-icon,
+.brand-icon-svg {
+  width: 36px;
+  height: 36px;
   border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--primary) 45%, transparent);
   object-fit: cover;
   flex-shrink: 0;
+  display: block;
 }
 .brand-title {
   margin: 0;
@@ -1465,4 +1466,66 @@ button, input, textarea, select { font-family: inherit; }
   min-height: 44px;
   text-decoration: none;
 }
+
+/* ==================== LAUNCH SPLASH SCREEN ==================== */
+.app-splash-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--bg);
+  opacity: 1;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+.app-splash-screen.is-fading {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.splash-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+.splash-logo-svg {
+  width: 88px;
+  height: 88px;
+  filter: drop-shadow(0 10px 24px color-mix(in srgb, var(--primary) 30%, transparent));
+}
+.splash-brand-name {
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.splash-subtitle {
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.splash-progress-track {
+  width: 160px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--surface-variant);
+  overflow: hidden;
+  margin-top: 4px;
+}
+.splash-progress-bar {
+  width: 55%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  animation: splashSlide 0.85s ease-in-out infinite alternate;
+}
+@keyframes splashSlide {
+  from { transform: translateX(-20%); }
+  to { transform: translateX(95%); }
+}
+
 

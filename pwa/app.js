@@ -50,7 +50,7 @@
   const appState = {
     prefs: Store.loadPreferences(),
     activeTab: 'studio',
-    text: Engine.PresetsCatalog[0].content,
+    text: Engine.DEFAULT_MANUSCRIPT_TEXT,
     importedFileName: null,
     directionMode: Engine.TextDirectionMode.AUTO,
     isOnline: typeof navigator !== 'undefined' ? navigator.onLine !== false : true,
@@ -114,6 +114,9 @@
     try {
       closeAllModals();
     } catch (_) {}
+
+    const splash = $('appSplashScreen');
+    if (splash) splash.classList.add('hidden');
 
     const toast = $('toastBanner');
     if (toast) toast.classList.add('hidden');
@@ -894,7 +897,7 @@
       }
 
       const cur = $('manuscriptInput').value.trim();
-      const updated = !cur || cur === Engine.PresetsCatalog[0].content ? recognized : `${cur}\n\n${recognized}`;
+      const updated = !cur || cur === Engine.DEFAULT_MANUSCRIPT_TEXT || cur === Engine.PresetsCatalog[0].content ? recognized : `${cur}\n\n${recognized}`;
       appState.importedFileName = file.name || 'OCR Scan';
       appState.tashkeelUndoText = null;
       $('btnUndoTashkeel').classList.add('hidden');
@@ -1866,7 +1869,7 @@
         try {
           showToast(t(appState.prefs.uiLang, 'auditionPlaying'));
           await AudioMod.auditionVoice({
-            text: isAr ? 'مرحباً بكم في استوديو القراءة العصبية ثنائي اللغة.' : 'Welcome to Edge TTS Bilingual Neural Studio.',
+            text: isAr ? 'مرحباً بكم في Text to Voice Online.' : 'Welcome to Text to Voice Online.',
             voiceId: v.id,
             langCode: isAr ? 'ar' : 'en',
             ratePercent: appState.prefs.ratePercent,
@@ -1939,7 +1942,7 @@
     appState.saveDialogTarget = { type, jobId, blob, srtContent };
     $('saveFileModalTitle').textContent = t(appState.prefs.uiLang, type === 'audio' ? 'saveDialogTitleAudio' : 'saveDialogTitleSrt');
     const shortId = String(jobId || 'studio').slice(0, 8);
-    $('saveFilenameInput').value = type === 'audio' ? `edge_tts_${shortId}.wav` : `edge_tts_${shortId}.srt`;
+    $('saveFilenameInput').value = type === 'audio' ? `text_to_voice_${shortId}.wav` : `text_to_voice_${shortId}.srt`;
     openModal('saveFileModal');
   }
 
@@ -2196,9 +2199,9 @@
     $('btnPlayerShare').addEventListener('click', async () => {
       const r = appState.currentResult;
       if (!r || !r.finalBlob) return;
-      const file = new File([r.finalBlob], `edge_tts_${r.jobId.slice(0, 8)}.wav`, { type: 'audio/wav' });
+      const file = new File([r.finalBlob], `text_to_voice_${r.jobId.slice(0, 8)}.wav`, { type: 'audio/wav' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ title: 'Edge TTS Studio Audio', files: [file] });
+        await navigator.share({ title: 'Text to Voice Online Audio', files: [file] });
       } else {
         openSaveDialog('audio', r.jobId, r.finalBlob);
       }
@@ -2208,7 +2211,7 @@
       const tgt = appState.saveDialogTarget;
       if (!tgt) return;
       let name = ($('saveFilenameInput').value || '').trim();
-      if (!name) name = `edge_tts_${String(tgt.jobId).slice(0, 8)}`;
+      if (!name) name = `text_to_voice_${String(tgt.jobId).slice(0, 8)}`;
       if (tgt.type === 'audio' && tgt.blob) {
         if (!name.toLowerCase().endsWith('.wav')) name += '.wav';
         triggerBlobDownload(tgt.blob, name);
@@ -2226,10 +2229,10 @@
     // Share & Contact
     const shareAppFn = async () => {
       const shareData = {
-        title: 'Edge TTS Studio',
+        title: 'Text to Voice Online',
         text: appState.prefs.uiLang === 'ar'
-          ? 'جرّب استوديو القراءة العصبية ثنائي اللغة (عربي/إنجليزي)!'
-          : 'Try Edge TTS Studio — Bilingual Arabic-English Neural TTS!',
+          ? 'جرّب Text to Voice Online لتوليد الصوت الذكي ثنائي اللغة (عربي/إنجليزي)!'
+          : 'Try Text to Voice Online — Bilingual Arabic-English AI Voice Generator!',
         url: window.location.href
       };
       if (navigator.share) {
@@ -2362,6 +2365,14 @@
     updateProUnlockUi();
     await loadStoredCollections();
     appState.hasBootstrappedStudio = true;
+
+    const splash = $('appSplashScreen');
+    if (splash) {
+      setTimeout(() => {
+        splash.classList.add('is-fading');
+        setTimeout(() => splash.classList.add('hidden'), 380);
+      }, 320);
+    }
   }
 
   init();

@@ -1,7 +1,7 @@
 {
-  "name": "Edge TTS Studio",
-  "short_name": "Edge TTS",
-  "description": "Bilingual Arabic-English Neural Text-to-Speech Studio PWA for iOS, macOS, and Android.",
+  "name": "Text to Voice Online",
+  "short_name": "Text to Voice",
+  "description": "Text to Voice Online — Bilingual Arabic-English AI Voice Generator with Medical Normalization, Auto-Tashkeel, SFX & Audio Export.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -13,6 +13,12 @@
   "dir": "auto",
   "categories": ["education", "productivity", "utilities"],
   "icons": [
+    {
+      "src": "./icons/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
     {
       "src": "./icons/icon-192.png",
       "sizes": "192x192",

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Text to Voice Online Logo">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090E1A" />
+      <stop offset="55%" stop-color="#111827" />
+      <stop offset="100%" stop-color="#0E2A3A" />
+    </linearGradient>
+    <linearGradient id="strokeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22D3EE" />
+      <stop offset="100%" stop-color="#34D399" />
+    </linearGradient>
+    <linearGradient id="waveGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0891B2" />
+      <stop offset="55%" stop-color="#22D3EE" />
+      <stop offset="100%" stop-color="#34D399" />
+    </linearGradient>
+    <radialGradient id="glowGrad" cx="68%" cy="42%" r="50%">
+      <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#22D3EE" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- App Icon Squircle Base (preserves dark palette #090E1A / #111827) -->
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bgGrad)" stroke="url(#strokeGrad)" stroke-width="10" />
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#glowGrad)" />
+
+  <!-- Subtle Text Document Card (Left) -->
+  <rect x="86" y="144" width="166" height="224" rx="28" fill="#1A2334" stroke="#2B3952" stroke-width="6" />
+  <!-- Text Lines morphing toward Voice -->
+  <rect x="114" y="186" width="110" height="18" rx="9" fill="#F1F5F9" />
+  <rect x="114" y="226" width="84" height="18" rx="9" fill="#A5F3FC" />
+  <rect x="114" y="266" width="102" height="18" rx="9" fill="#F1F5F9" opacity="0.88" />
+  <rect x="114" y="306" width="66" height="18" rx="9" fill="#34D399" />
+
+  <!-- Connecting Neural Pulse Bridge -->
+  <path d="M236 256 C262 256 268 256 286 256" stroke="#22D3EE" stroke-width="8" stroke-linecap="round" opacity="0.65" />
+
+  <!-- AI Neural Audio Waveform Bars (Right) -->
+  <rect x="284" y="212" width="26" height="88" rx="13" fill="url(#waveGrad)" />
+  <rect x="328" y="158" width="26" height="196" rx="13" fill="url(#waveGrad)" />
+  <rect x="372" y="188" width="26" height="136" rx="13" fill="url(#waveGrad)" />
+  <rect x="416" y="226" width="26" height="60" rx="13" fill="#34D399" />
+
+  <!-- AI Intelligence Spark Star (Top Right) -->
+  <path d="M398 90 L407 118 L435 127 L407 136 L398 164 L389 136 L361 127 L389 118 Z" fill="#FBBF24" />
+  <circle cx="434" cy="98" r="7" fill="#22D3EE" />
+</svg>
