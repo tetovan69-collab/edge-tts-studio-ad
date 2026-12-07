@@ -1,0 +1,409 @@
+<resources>
+    <string name="app_name">Edge TTS Studio</string>
+    <string name="splash_tagline">استوديو الصوت الذكي بالذكاء الاصطناعي</string>
+    <string name="splash_loading_label">جاري تجهيز مساحة العمل...</string>
+
+    <!-- Navigation -->
+    <string name="nav_studio">الاستوديو</string>
+    <string name="nav_inspector">الفاحص</string>
+    <string name="nav_history">السجل</string>
+    <string name="nav_diagnostics">الصحة</string>
+
+    <!-- Language Switcher -->
+    <string name="action_toggle_language">العربية / EN</string>
+    <string name="settings_language_title">لغة التطبيق</string>
+    <string name="settings_language_current">العربية</string>
+    <string name="settings_language_switch_cd">التبديل بين الإنجليزية والعربية</string>
+
+    <!-- Top Bar & Hero -->
+    <string name="studio_subtitle">محرك النطق العصبي ثنائي اللغة · عربي / إنجليزي</string>
+    <string name="studio_hero_lang_badge">عربي · English</string>
+    <string name="studio_hero_format_badge">NEURAL MP3</string>
+    <string name="studio_hero_subtitle">توليد صوتي عصبي ثنائي اللغة مع معالجة ذكية للنصوص</string>
+    <string name="studio_hero_banner_cd">شعار الموجات الصوتية العصبية</string>
+    <string name="action_sample_presets">نماذج جاهزة</string>
+    <string name="action_presets">النماذج</string>
+    <string name="action_guide">الدليل</string>
+    <string name="action_history">السجل</string>
+    <string name="theme_switch_to_light">التبديل إلى الوضع النهاري</string>
+    <string name="theme_switch_to_dark">التبديل إلى الوضع الليلي</string>
+    <string name="share_audio_chooser_title">مشاركة الملف الصوتي</string>
+
+    <!-- Primary Actions -->
+    <string name="action_generate_mp3">توليد MP3</string>
+    <string name="action_cancel_generation">إلغاء التوليد</string>
+    <string name="action_resume_job">استئناف المهمة</string>
+    <string name="action_retry_merge">إعادة الدمج</string>
+    <string name="action_save">حفظ</string>
+    <string name="action_save_mp3">حفظ MP3</string>
+    <string name="action_share_mp3">مشاركة</string>
+    <string name="action_export_srt">تصدير الترجمة (SRT)</string>
+    <string name="action_save_confirm">حفظ</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_close">إغلاق</string>
+
+    <!-- Manuscript Input Card -->
+    <string name="manuscript_input_title">إدخال النص والمخطوطة</string>
+    <string name="action_toggle_direction_cd">تبديل اتجاه النص</string>
+    <string name="action_paste_cd">لصق من الحافظة</string>
+    <string name="action_clear_cd">مسح النص</string>
+    <string name="action_import_file">استيراد ملف (TXT · PDF · DOCX)</string>
+    <string name="action_import_file_cd">استيراد ملف</string>
+    <string name="action_importing_file">جاري الاستخراج...</string>
+    <string name="importing_file_status">جاري قراءة وتنظيف النص من الملف...</string>
+    <string name="action_scan_ocr">مسح صفحة (OCR)</string>
+    <string name="action_scanning_ocr">جاري قراءة النص من الصورة...</string>
+    <string name="action_auto_tashkeel">تشكيل النص</string>
+    <string name="action_tashkeeling_loading">جاري التشكيل...</string>
+    <string name="action_undo_tashkeel">تراجع</string>
+    <string name="tashkeel_progress_chunk">جاري ضبط التشكيل اللغوي بدقة (فقرة %1$d من %2$d)...</string>
+    <string name="tashkeel_progress_single">جاري ضبط التشكيل اللغوي بدقة...</string>
+    <string name="tashkeel_progress_connecting">جاري الاتصال بمحرك التشكيل الذكي...</string>
+    <string name="dismiss_error_cd">إغلاق رسالة الخطأ</string>
+    <string name="editor_placeholder">ألصق أو اكتب النص العربي أو الإنجليزي أو المختلط هنا...\n\nيدعم النصوص الطويلة غير المحدودة، محاضرات الطب، الأسهم (→)، العناوين (###)، ووسوم المؤثرات ([انتقال]، [تنبيه]، [نجاح]، [فاصل]) والمعادلات (20G, IV, 100 mL/kg × 10 kg = 1000 mL).</string>
+    <string name="editor_stats_pages"> · ~%1$d صفحة</string>
+    <string name="editor_stats_summary">%1$d كلمة%2$s · %3$d حرف</string>
+    <string name="editor_chunks_count">%1$d مقطع</string>
+
+    <!-- SFX Bar -->
+    <string name="sfx_bar_title">المؤثرات الصوتية الانتقالية</string>
+    <string name="sfx_upload_custom">رفع مؤثر خاص</string>
+    <string name="sfx_clear_custom_cd">إزالة المؤثر الصوتي المخصص</string>
+    <string name="sfx_label_whoosh">انتقال</string>
+    <string name="sfx_label_ding">تنبيه</string>
+    <string name="sfx_label_chime">نجاح</string>
+    <string name="sfx_label_pause">فاصل 1.5ث</string>
+    <string name="sfx_label_custom">مؤثر مخصص</string>
+
+    <!-- Voice & Synthesis Settings -->
+    <string name="voice_settings_header">الصوت ومحرك النطق</string>
+    <string name="settings_speech_engine">محرك النطق</string>
+    <string name="settings_processing_mode">وضع المعالجة</string>
+    <string name="settings_pacing_style">أسلوب الإيقاع</string>
+    <string name="settings_neural_voices">الأصوات العصبية</string>
+    <string name="settings_arabic_voice_label">الصوت العربي العصبي</string>
+    <string name="settings_english_voice_label">الصوت الإنجليزي العصبي</string>
+    <string name="voice_choose_cd">اختيار %1$s</string>
+    <string name="picker_arabic_title">اختر الصوت العربي العصبي</string>
+    <string name="picker_english_title">اختر الصوت الإنجليزي العصبي</string>
+    <string name="voice_selected_cd">محدد</string>
+    <string name="settings_speech_rate">سرعة النطق</string>
+    <string name="settings_resilience_header">الثبات وتزامن التدفق</string>
+    <string name="settings_expand_advanced_cd">توسيع الإعدادات المتقدمة</string>
+    <string name="settings_auto_fallback_title">الانتقال التلقائي لصوت بديل</string>
+    <string name="settings_auto_fallback_subtitle">التبديل لصوت متوافق عند انقطاع الاتصال</string>
+    <string name="settings_max_retries">أقصى عدد محاولات لكل مقطع</string>
+    <string name="settings_parallel_streams">الاتصالات المتوازية (WebSocket)</string>
+
+    <!-- TtsMode / Pacing / Engine labels -->
+    <string name="mode_auto_title">تلقائي ثنائي اللغة</string>
+    <string name="mode_auto_subtitle">تبديل ذكي بين العربية والإنجليزية</string>
+    <string name="mode_medical_title">طبي منظم</string>
+    <string name="mode_medical_subtitle">الأسهم والمقاسات والملاحظات والمعادلات الطبية</string>
+    <string name="mode_ar_only_title">عربي فقط</string>
+    <string name="mode_ar_only_subtitle">توحيد الصوت العربي العصبي لجميع الأسطر</string>
+    <string name="mode_en_only_title">إنجليزي فقط</string>
+    <string name="mode_en_only_subtitle">توحيد الصوت الإنجليزي العصبي لجميع الأسطر</string>
+    <string name="pacing_lecture_title">محاضرة</string>
+    <string name="pacing_lecture_subtitle">إيقاع سلس ومتدفق للشرح</string>
+    <string name="pacing_study_title">مذاكرة</string>
+    <string name="pacing_study_subtitle">وقفات واضحة بين المصطلحات</string>
+    <string name="engine_auto_fallback_title">تلقائي ذاتي التعافي (4 مستويات)</string>
+    <string name="engine_auto_fallback_subtitle">Edge ← ترجمة سحابية ← نطق أندرويد ← تهجئة صوتية</string>
+    <string name="engine_edge_only_title">أولوية السحابة + تعافٍ تلقائي</string>
+    <string name="engine_edge_only_subtitle">يفضّل Edge والسحابة مع التعافي للنطق المحلي</string>
+    <string name="engine_android_local_title">محلي بدون إنترنت (TTS + صوتي)</string>
+    <string name="engine_android_local_subtitle">محرك أندرويد المحلي مع بديل صوتي احتياطي</string>
+
+    <!-- Auto-Tashkeel, Silence Remover & Studio Mastering -->
+    <string name="settings_auto_tashkeel_title">تشكيل تلقائي قبل النطق</string>
+    <string name="settings_auto_tashkeel_subtitle">يشكّل النصوص العربية تلقائياً مجاناً عبر مشكال أو المحرك الصرفي المحلي بدون مفتاح API</string>
+    <string name="settings_silence_remover_title">إزالة الوقفات الصامتة</string>
+    <string name="settings_silence_remover_subtitle">يقص الفراغات الصامتة الطويلة بين الجمل مع هامش أمان 50ms لمنع بتر الحروف</string>
+    <string name="settings_max_silence_label">الحد الأقصى للصمت بين الجمل</string>
+    <string name="silence_value_format">%1$s ث (%2$d ms)</string>
+    <string name="silence_preset_fast">0.15 ث · سريع</string>
+    <string name="silence_preset_natural">0.30 ث · طبيعي</string>
+    <string name="silence_preset_calm">0.45 ث · متزن</string>
+    <string name="settings_mastering_title">تحسين جودة الاستوديو (Studio Mastering)</string>
+    <string name="settings_mastering_subtitle">ضغط ديناميكي (-18dB · 3:1) وتوحيد الصوت (-1.0 dBFS) ومنع التشويش</string>
+    <string name="settings_mastering_level_label">مستوى المعالجة</string>
+    <string name="mastering_level_standard_title">قياسي (Standard)</string>
+    <string name="mastering_level_standard_subtitle">للكتب والمحاضرات</string>
+    <string name="mastering_level_podcast_title">مرتفع (Podcast Boost)</string>
+    <string name="mastering_level_podcast_subtitle">لليوتيوب والتيك توك</string>
+
+    <!-- About -->
+    <string name="settings_about_title">حول التطبيق</string>
+    <string name="settings_about_app_line">Edge TTS Studio · محرك تحويل النصوص ثنائي اللغة</string>
+
+    <!-- Progress Card -->
+    <string name="progress_processing_chunks">جاري معالجة المقاطع الصوتية...</string>
+    <string name="progress_dismiss_cd">إغلاق لوحة التقدم</string>
+    <string name="progress_chunks_counter">المقاطع: %1$d/%2$d</string>
+    <string name="progress_chunks_skipped_suffix"> (%1$d متخطى)</string>
+    <string name="progress_more_chunks">+ %1$d مقاطع إضافية في قائمة الانتظار</string>
+    <string name="chunk_status_done">مكتمل</string>
+    <string name="chunk_status_synthesizing">جاري التوليد</string>
+    <string name="chunk_status_retrying">إعادة #%1$d</string>
+    <string name="chunk_status_skipped">متخطى</string>
+    <string name="chunk_status_failed">فشل</string>
+    <string name="chunk_status_pending">بالانتظار</string>
+    <string name="action_install_tts_voice">تثبيت حزمة الصوت العربية / إعدادات النطق</string>
+
+    <!-- Audio Player -->
+    <string name="player_audio_ready">ملف %1$s جاهز</string>
+    <string name="player_segments_meta">%1$s · %2$d مقطع · %3$s</string>
+    <string name="player_metric_duration">المدة</string>
+    <string name="player_metric_render_time">وقت التوليد</string>
+    <string name="player_metric_saved">محفوظ</string>
+    <string name="player_metric_words">الكلمات</string>
+    <string name="player_skip_back_cd">ترجيع 5 ثوانٍ</string>
+    <string name="player_skip_forward_cd">تقديم 5 ثوانٍ</string>
+    <string name="player_play_cd">تشغيل</string>
+    <string name="player_pause_cd">إيقاف مؤقت</string>
+    <string name="player_mute_cd">كتم الصوت</string>
+    <string name="player_unmute_cd">إلغاء كتم الصوت</string>
+
+    <!-- Sleep Timer -->
+    <string name="sleep_timer_title">مؤقت النوم الذكي</string>
+    <string name="sleep_timer_subtitle">يخفض الصوت تدريجياً خلال آخر 10 ثوانٍ ثم يوقف التشغيل مؤقتاً.</string>
+    <string name="sleep_timer_end_of_track">عند نهاية المقطع الحالي</string>
+    <string name="sleep_timer_cancel">إلغاء المؤقت</string>
+    <string name="sleep_timer_cd">مؤقت النوم</string>
+    <string name="sleep_timer_close_cd">إغلاق</string>
+    <string name="sleep_timer_status_end_of_track">التوقف عند نهاية المقطع الحالي</string>
+    <string name="sleep_timer_status_active">المؤقت نشط الآن</string>
+    <string name="sleep_timer_fading_out">جاري خفض الصوت تدريجياً...</string>
+    <string name="sleep_timer_duration_header">مدة التوقف التلقائي</string>
+    <string name="sleep_timer_minutes_format">%1$d دقيقة</string>
+
+    <!-- Background Music Card -->
+    <string name="bgm_title">موسيقى الخلفية</string>
+    <string name="bgm_subtitle">مازج موسيقى الخلفية</string>
+    <string name="bgm_pick_audio">اختيار ملف صوتي</string>
+    <string name="bgm_change_audio">تغيير الملف</string>
+    <string name="bgm_clear_cd">إلغاء موسيقى الخلفية</string>
+    <string name="bgm_empty_hint">اختر مقطوعتك الصوتية من الجهاز ليتم دمجها تلقائياً مع صوت النطق.</string>
+    <string name="bgm_volume_label">مستوى صوت الموسيقى</string>
+    <string name="bgm_loop_fade_hint">تكرار أو قص تلقائي لمطابقة مدة الكلام + تلاشي تدريجي (Fade Out) في آخر ثانيتين.</string>
+    <string name="bgm_mixing_loading">جاري الدمج...</string>
+    <string name="bgm_apply_mix_button">دمج الموسيقى مع الصوت الحالي (%1$d%%)</string>
+
+    <!-- Save Dialog -->
+    <string name="save_audio_dialog_title">حفظ الملف الصوتي</string>
+    <string name="save_srt_dialog_title">تصدير الترجمة (SRT)</string>
+    <string name="save_dialog_filename_label">اسم الملف (%1$s)</string>
+    <string name="save_dialog_clear_cd">مسح اسم الملف</string>
+    <string name="save_dialog_final_name">الاسم النهائي: %1$s</string>
+    <string name="save_dialog_folder_label">مسار الحفظ</string>
+    <string name="save_dialog_change_folder">تغيير المسار</string>
+    <string name="save_dialog_reset_folder">استعادة المسار الافتراضي (Download/EdgeTTSStudio)</string>
+
+    <!-- Presets & Guide -->
+    <string name="presets_sheet_title">نماذج طبية وثنائية اللغة</string>
+    <string name="presets_sheet_subtitle">اختر أي نص لاختبار التقسيم التلقائي والأسهم والأصوات العصبية.</string>
+    <string name="guide_sheet_title">بنية محرك Edge TTS ثنائي اللغة</string>
+    <string name="guide_item_1_title">1. مقسم اللغة التلقائي (عربي / إنجليزي)</string>
+    <string name="guide_item_1_body">يكتشف المقاطع العربية والإنجليزية داخل كل جملة، ويربط علامات الترقيم بأقرب مقطع منطوق، ويعيّن أصوات Microsoft Edge العصبية تلقائياً لكل لغة.</string>
+    <string name="guide_item_2_title">2. منقّح النصوص الطبية وعلامات Markdown</string>
+    <string name="guide_item_2_body">يفك الاختصارات السريرية (IV, PICC, TPN, ECG, 20G ← 20 gauge, gtt/mL, mL/kg × kg = mL) ويزيل رموز العناوين والجداول والأسهم بسلاسة.</string>
+    <string name="guide_item_3_title">3. توليد مرن واستئناف المهام</string>
+    <string name="guide_item_3_body">يتم فحص كل مقطع صوتي للتحقق من سلامته، وتبقى المقاطع المولدة محفوظة لاستئناف المهام المتوقفة من نفس النقطة دون إعادة.</string>
+
+    <!-- Project History & Folders -->
+    <string name="history_sheet_title">سجل المشاريع</string>
+    <string name="history_sheet_subtitle">مرتبة من الأحدث للأقدم · نظّم محاضراتك حسب المادة</string>
+    <string name="history_close_cd">إغلاق السجل</string>
+    <string name="history_search_hint">ابحث داخل النصوص القديمة...</string>
+    <string name="history_search_cd">بحث</string>
+    <string name="history_clear_search_cd">مسح البحث</string>
+    <string name="history_empty_title">لا توجد مشاريع محفوظة بعد</string>
+    <string name="history_empty_subtitle">سيتم حفظ كل نص يتم تحويله إلى صوت بنجاح تلقائياً هنا للرجوع إليه وتعديله أو تصديره في أي وقت.</string>
+    <string name="history_search_empty">لا توجد نتائج مطابقة لبحثك</string>
+    <string name="history_action_load">فتح في المحرر</string>
+    <string name="history_action_export">تصدير</string>
+    <string name="history_action_regenerate_export">إعادة توليد وحفظ</string>
+    <string name="history_action_delete">حذف</string>
+    <string name="history_folder_all">الكل</string>
+    <string name="history_folder_uncategorized">غير مصنف</string>
+    <string name="history_folder_new">+ مجلد جديد</string>
+    <string name="history_folder_new_title">إنشاء مجلد / مادة دراسية</string>
+    <string name="history_folder_rename_title">تعديل اسم المجلد</string>
+    <string name="history_folder_name_label">اسم المجلد</string>
+    <string name="history_folder_name_hint">اسم المادة (مثال: الباطنة، الجراحة...)</string>
+    <string name="history_folder_color_label">لون المادة</string>
+    <string name="history_folder_options_cd">خيارات مجلد %1$s</string>
+    <string name="history_folder_move_action">نقل إلى مجلد</string>
+    <string name="history_folder_move_title">نقل المشروع إلى مجلد</string>
+    <string name="history_folder_selected_cd">محدد حالياً</string>
+    <string name="history_folder_rename_action">تعديل الاسم</string>
+    <string name="history_folder_delete_action">حذف المجلد</string>
+    <string name="history_folder_delete_confirm_title">حذف المجلد؟</string>
+    <string name="history_folder_delete_dynamic_title">حذف مجلد \"%1$s\"؟</string>
+    <string name="history_folder_delete_confirm_body">سيتم حذف هذا المجلد فقط، وستبقى جميع المحاضرات والمشاريع بداخله محفوظة بأمان تحت «الكل» (غير مصنف).</string>
+    <string name="history_folder_delete_preserved_count">عدد المشاريع التي ستبقى محفوظة في السجل: %1$d</string>
+    <string name="history_folder_empty">لا توجد مشاريع في هذا المجلد بعد</string>
+    <string name="history_project_word_count">%1$d كلمة</string>
+    <string name="history_project_audio_cached">صوت محفوظ</string>
+    <string name="history_project_audio_regenerate">إعادة توليد عند التصدير</string>
+
+    <!-- Folder Colors -->
+    <string name="folder_color_cyan">سماوي طبي</string>
+    <string name="folder_color_emerald">أخضر زمردي</string>
+    <string name="folder_color_amber">كهرماني</string>
+    <string name="folder_color_purple">بنفسجي</string>
+    <string name="folder_color_red">أحمر</string>
+    <string name="folder_color_royal_blue">أزرق ملكي</string>
+
+    <!-- Tips Banner -->
+    <string name="tips_banner_title">توصيات وإرشادات مهمة</string>
+    <string name="tips_banner_collapsed_offline">توصيات مهمة · غير متصل بالإنترنت</string>
+    <string name="tips_banner_collapse">طي</string>
+    <string name="tips_banner_collapse_cd">طي التوصيات</string>
+    <string name="tips_banner_expand">إظهار الإرشادات</string>
+    <string name="tips_internet_title">الاتصال بالإنترنت</string>
+    <string name="tips_internet_body">يجب التأكد من تشغيل الإنترنت لضمان عمل الأصوات العصبية عالية الجودة، بينما يعمل مسح الصفحات (OCR) والتشكيل المحلي مجاناً بدون إنترنت أو مفاتيح API.</string>
+    <string name="tips_internet_status_online">متصل</string>
+    <string name="tips_internet_badge_offline">غير متصل</string>
+    <string name="tips_internet_status_offline">غير متصل بالإنترنت — يرجى تشغيل الإنترنت قبل البدء</string>
+    <string name="tips_size_title">حجم المحتوى المثالي والتجزئة</string>
+    <string name="tips_size_body">يُوصى بألا يتجاوز المحتوى 15 صفحة (حوالي 4,000 كلمة) في المرة الواحدة؛ فإذا كان النص أو الملف طويلاً، قم بتجزئته على مراحل (كل مرحلة 15 صفحة) ليتم التحويل بسرعة فائقة دون أن يستغرق وقتاً طويلاً.</string>
+    <string name="tips_pages_badge">~%1$d صفحة</string>
+    <string name="tips_page_warning_cd">تنبيه حجم النص</string>
+    <string name="tips_page_limit_warning_body">حجم النص الحالي يقدّر بـ %1$d صفحة (%2$d كلمة) ويتجاوز 15 صفحة. يُنصح بتجزئة النص على %3$d مراحل (كل مرحلة 15 صفحة) لإتمام التحويل بسرعة دون انتظار طويل.</string>
+
+    <!-- History Tab Screen -->
+    <string name="history_screen_title">سجل المهام والمكتبة الصوتية</string>
+    <string name="history_screen_subtitle">تخزين مستقل لكل مهمة مع تصدير MP3 ودعم الاستئناف.</string>
+    <string name="history_refresh_cd">تحديث سجل المهام</string>
+    <string name="history_jobs_empty_title">لا توجد مهام صوتية محفوظة بعد</string>
+    <string name="history_jobs_empty_subtitle">قم بتوليد أول ملف MP3 ثنائي اللغة في تبويب الاستوديو، وسيتم حفظ كل مهمة مع نصها وصوتها.</string>
+    <string name="history_job_delete_cd">حذف المهمة</string>
+    <string name="history_job_segments_prefix">المقاطع: %1$d/%2$d</string>
+    <string name="action_play">تشغيل</string>
+    <string name="action_resume">استئناف</string>
+    <string name="action_load_text">فتح النص</string>
+    <string name="job_status_completed">مكتمل</string>
+    <string name="job_status_cancelled">ملغى</string>
+    <string name="job_status_failed">فشل</string>
+
+    <!-- Inspector Screen -->
+    <string name="inspector_screen_title">فاحص التنقيح والمقاطع</string>
+    <string name="inspector_screen_subtitle">مراجعة قواعد التنظيف والاختصارات الطبية وتقسيم المقاطع الصوتية حسب اللغة.</string>
+    <string name="inspector_empty_title">لا يوجد نص للفحص بعد</string>
+    <string name="inspector_empty_subtitle">اكتب نصاً أو اختر نموذجاً في تبويب الاستوديو لفحص المقاطع وتنقيح المصطلحات الطبية.</string>
+    <string name="inspector_audit_title">تدقيق الاكتمال: %1$s%%</string>
+    <string name="inspector_badge_lines">الأسطر: %1$d/%2$d</string>
+    <string name="inspector_badge_chunks">المقاطع: %1$d</string>
+    <string name="inspector_badge_speakable">المنطوقة: %1$d</string>
+    <string name="inspector_badge_sfx">مؤثرات: %1$d</string>
+    <string name="inspector_badge_skipped">متخطى: %1$d</string>
+    <string name="inspector_badge_mode">الوضع: %1$s</string>
+    <string name="inspector_rules_title">قواعد التنقيح المطبّقة (%1$d)</string>
+    <string name="inspector_tab_segments">المقاطع المكتشفة (%1$d)</string>
+    <string name="inspector_tab_normalized">النص بعد التنقيح</string>
+    <string name="inspector_segment_sfx_label">وسم مؤثر صوتي</string>
+    <string name="inspector_segment_counts">%1$d كلمة · %2$d حرف</string>
+    <string name="inspector_line_suffix"> · سطر %1$d</string>
+    <string name="inspector_status_sfx">مؤثر صوتي (غير منطوق)</string>
+    <string name="inspector_status_speakable">قابل للنطق</string>
+    <string name="inspector_status_skipped">متخطى (ترقيم)</string>
+
+    <!-- Diagnostics Screen -->
+    <string name="diagnostics_screen_title">تشخيص النظام والأصوات</string>
+    <string name="diagnostics_screen_subtitle">فحص اتصال Microsoft Edge العصبي وجودة الأصوات العربية والإنجليزية وسلامة إطارات MP3.</string>
+    <string name="diagnostics_probe_title">فحص حي للاتصال العصبي</string>
+    <string name="diagnostics_probe_subtitle">يفحص %1$s + %2$s</string>
+    <string name="diagnostics_testing">جاري الفحص...</string>
+    <string name="action_run_diagnostics">بدء الفحص</string>
+    <string name="diagnostics_ready_title">جاهز لفحص خدمة Edge TTS</string>
+    <string name="diagnostics_ready_subtitle">اضغط على بدء الفحص أعلاه لقياس زمن الاستجابة للتوليد الصوتي بالعربية والإنجليزية.</string>
+    <string name="diagnostics_status_pass">نجحت جميع الفحوصات</string>
+    <string name="diagnostics_status_warn">تم رصد تحذيرات</string>
+    <string name="diagnostics_status_fail">مشكلة في الاتصال</string>
+    <string name="diagnostics_arch_title">بنية الحماية متعددة الطبقات</string>
+    <string name="diagnostics_arch_body">يمر كل مقطع عبر مرشح للنطق الصوتي لمنع أخطاء الترقيم، ويُصحّح فرق التوقيت تلقائياً مع إعادة المحاولة والتعافي الذاتي وتقسيم المقاطع الطويلة عند الحاجة.</string>
+
+    <!-- ViewModel Banners & Stats -->
+    <string name="vm_imported_file">تم استيراد النص من \"%1$s\" (%2$d حرف)</string>
+    <string name="vm_import_failed">فشل استخراج النص من الملف</string>
+    <string name="vm_ocr_success">تم مسح الصفحة محلياً عبر ML Kit (%1$d حرف)</string>
+    <string name="vm_ocr_failed">تعذر قراءة النص من الصورة</string>
+    <string name="vm_preset_loaded">تم تحميل النموذج: %1$s</string>
+    <string name="vm_tashkeel_empty_error">يرجى إدخال نص عربي أولاً.</string>
+    <string name="vm_tashkeel_no_arabic">النص الحالي لا يحتوي على كلمات عربية لتشكيلها.</string>
+    <string name="vm_tashkeel_success">تم تشكيل النص العربي بنجاح — يمكنك الضغط على «تراجع» لاستعادة النص الأصلي</string>
+    <string name="vm_tashkeel_failed">تعذر تشكيل النص: %1$s</string>
+    <string name="vm_tashkeel_restored">تمت استعادة النص الأصلي بدون تشكيل</string>
+    <string name="vm_bgm_selected">تم اختيار موسيقى الخلفية: %1$s (%2$d%%)</string>
+    <string name="vm_bgm_load_failed">تعذر تحميل ملف موسيقى الخلفية</string>
+    <string name="vm_bgm_removed_restored">تمت إزالة موسيقى الخلفية واستعادة الصوت المحسن</string>
+    <string name="vm_bgm_cleared">تم إلغاء موسيقى الخلفية</string>
+    <string name="vm_custom_sfx_bound">تم ربط المؤثر المخصص (%1$s) بوسم %2$s</string>
+    <string name="vm_custom_sfx_load_failed">تعذر تحميل ملف المؤثر الصوتي المخصص</string>
+    <string name="vm_custom_sfx_cleared">تمت إزالة المؤثر الصوتي المخصص</string>
+    <string name="vm_bgm_default_name">موسيقى الخلفية</string>
+    <string name="vm_bgm_pick_first">الرجاء اختيار ملف موسيقى خلفية أولاً</string>
+    <string name="vm_bgm_zero_vol">مستوى الموسيقى 0% — تم إبقاء الصوت بدون موسيقى</string>
+    <string name="vm_bgm_mixed_success">تم دمج \"%1$s\" بمستوى %2$d%% مع تلاشي احترافي</string>
+    <string name="vm_bgm_mix_failed">فشل دمج موسيقى الخلفية: %1$s</string>
+    <string name="vm_generate_empty_text">يرجى إدخال أو لصق نص قبل توليد الصوت.</string>
+    <string name="vm_tashkeel_before_tts">جاري التشكيل التلقائي للنص قبل توليد الصوت...</string>
+    <string name="vm_tashkeel_before_tts_failed">تعذر التشكيل التلقائي قبل النطق: %1$s</string>
+    <string name="vm_folder_name_required">يرجى إدخال اسم المجلد أولاً</string>
+    <string name="vm_folder_created">تم إنشاء مجلد \"%1$s\"</string>
+    <string name="vm_folder_name_empty">اسم المجلد لا يمكن أن يكون فارغاً</string>
+    <string name="vm_folder_renamed">تم تعديل المجلد إلى \"%1$s\"</string>
+    <string name="vm_folder_deleted">تم حذف مجلد \"%1$s\" وبقيت جميع مشاريعه في «الكل»</string>
+    <string name="vm_project_moved_folder">تم نقل المشروع إلى مجلد \"%1$s\"</string>
+    <string name="vm_project_moved_uncategorized">تمت إعادة المشروع إلى «غير مصنف»</string>
+    <string name="vm_project_opened_editor">تم فتح المشروع في المحرر (%1$d كلمة)</string>
+    <string name="vm_generation_in_progress">هناك عملية توليد جارية حالياً، يرجى الانتظار حتى تكتمل.</string>
+    <string name="vm_srt_timing_missing">تعذر العثور على بيانات توقيت المقاطع لهذا الملف.</string>
+    <string name="vm_project_deleted">تم حذف المشروع ومسح ملفه الصوتي المؤقت لتوفير المساحة</string>
+    <string name="vm_loaded_saved_audio">تم تحميل الصوت المحفوظ (%1$s ث)</string>
+    <string name="vm_loaded_manuscript">تم تحميل النص من المهمة %1$s</string>
+    <string name="vm_saved_banner">تم حفظ %1$s في: %2$s</string>
+    <string name="vm_saved_notice">تم حفظ %1$s في:\n%2$s</string>
+    <string name="vm_save_failed">فشل الحفظ: %1$s</string>
+    <string name="vm_srt_exported_banner">تم تصدير %1$s في: %2$s</string>
+    <string name="vm_srt_exported_notice">تم تصدير الترجمة %1$s في:\n%2$s</string>
+    <string name="vm_srt_export_failed">فشل تصدير الترجمة: %1$s</string>
+    <string name="vm_stats_lang_neutral">محايد</string>
+    <string name="vm_stats_lang_bilingual">ثنائي اللغة (%1$d%% عربي · %2$d%% EN)</string>
+    <string name="vm_stats_lang_arabic">عربي</string>
+    <string name="vm_stats_lang_english">إنجليزي</string>
+
+    <!-- Contact & Feedback -->
+    <string name="contact_feedback_title">تواصل معنا للشكاوى والاقتراحات</string>
+    <string name="contact_feedback_subtitle">edgettsstudio@gmail.com</string>
+    <string name="contact_feedback_copied_toast">تم نسخ البريد الإلكتروني للتواصل: edgettsstudio@gmail.com</string>
+
+    <!-- Share App -->
+    <string name="share_app_title">مشاركة التطبيق</string>
+    <string name="share_app_subtitle">قناة تليجرام الرسمية · t.me/EdgeTTSStudio</string>
+    <string name="share_app_chooser_title">Share Edge TTS Studio</string>
+    <string name="share_app_message">🎙️ جرب تطبيق Edge TTS Studio! حوّل النصوص وملفات PDF و Word وصفحات الكتب إلى صوت احترافي بالذكاء الاصطناعي مع تبديل تلقائي للغات. حمّله الآن من قناتنا الرسمية على تليجرام: https://t.me/EdgeTTSStudio</string>
+
+    <!-- Join Official Telegram Channel -->
+    <string name="telegram_channel_title">انضم لقناتنا الرسمية على تليجرام</string>
+    <string name="telegram_channel_subtitle">لمتابعة التحديثات الجديدة وتحميل أحدث الإصدارات</string>
+    <string name="telegram_channel_open_failed_copied">تعذر فتح المتصفح أو تطبيق تليجرام، تم نسخ رابط القناة: https://t.me/EdgeTTSStudio</string>
+
+    <!-- Global Crash Diagnostics & Safe Mode -->
+    <string name="crash_dialog_title">تم التقاط خطأ غير متوقع</string>
+    <string name="crash_dialog_subtitle">منع التطبيق الإغلاق المفاجئ وسجّل تفاصيل الخطأ والسطر المسبب له أدناه:</string>
+    <string name="crash_location_label">السطر المسبب للخطأ</string>
+    <string name="crash_exception_label">نوع الخطأ</string>
+    <string name="crash_message_label">رسالة الخطأ</string>
+    <string name="crash_stacktrace_label">تفاصيل التتبع الكاملة (Stack Trace)</string>
+    <string name="crash_action_copy">نسخ تفاصيل الخطأ</string>
+    <string name="crash_copied_toast">تم نسخ تفاصيل الخطأ إلى الحافظة</string>
+    <string name="crash_action_dismiss">متابعة</string>
+    <string name="crash_action_restart">إعادة تشغيل التطبيق</string>
+
+    <!-- Bottom Ad Container -->
+    <string name="ad_banner_placeholder_label">مساحة إعلان بانر · 320×50</string>
+    <string name="ad_banner_container_cd">شريط حاوية الإعلان السفلي</string>
+</resources>

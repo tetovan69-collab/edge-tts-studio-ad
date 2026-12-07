@@ -1,0 +1,409 @@
+<resources>
+    <string name="app_name">Edge TTS Studio</string>
+    <string name="splash_tagline">Smart AI Voice Studio</string>
+    <string name="splash_loading_label">Preparing your workspace...</string>
+
+    <!-- Navigation -->
+    <string name="nav_studio">Studio</string>
+    <string name="nav_inspector">Inspector</string>
+    <string name="nav_history">History</string>
+    <string name="nav_diagnostics">Health</string>
+
+    <!-- Language Switcher -->
+    <string name="action_toggle_language">العربية / EN</string>
+    <string name="settings_language_title">App Language</string>
+    <string name="settings_language_current">English (Default)</string>
+    <string name="settings_language_switch_cd">Switch between English and Arabic</string>
+
+    <!-- Top Bar & Hero -->
+    <string name="studio_subtitle">Bilingual Arabic · English Neural Engine</string>
+    <string name="studio_hero_lang_badge">EN · AR</string>
+    <string name="studio_hero_format_badge">NEURAL MP3</string>
+    <string name="studio_hero_subtitle">Bilingual neural synthesis with smart normalization</string>
+    <string name="studio_hero_banner_cd">Neural audio waveform banner</string>
+    <string name="action_sample_presets">Sample Presets</string>
+    <string name="action_presets">Presets</string>
+    <string name="action_guide">Guide</string>
+    <string name="action_history">History</string>
+    <string name="theme_switch_to_light">Switch to light theme</string>
+    <string name="theme_switch_to_dark">Switch to dark theme</string>
+    <string name="share_audio_chooser_title">Share Audio</string>
+
+    <!-- Primary Actions -->
+    <string name="action_generate_mp3">Generate MP3</string>
+    <string name="action_cancel_generation">Cancel Generation</string>
+    <string name="action_resume_job">Resume Job</string>
+    <string name="action_retry_merge">Retry Merge</string>
+    <string name="action_save">Save</string>
+    <string name="action_save_mp3">Save MP3</string>
+    <string name="action_share_mp3">Share</string>
+    <string name="action_export_srt">Export Subtitles (SRT)</string>
+    <string name="action_save_confirm">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_close">Close</string>
+
+    <!-- Manuscript Input Card -->
+    <string name="manuscript_input_title">Manuscript Input</string>
+    <string name="action_toggle_direction_cd">Toggle text direction</string>
+    <string name="action_paste_cd">Paste from clipboard</string>
+    <string name="action_clear_cd">Clear manuscript</string>
+    <string name="action_import_file">Import File (TXT · PDF · DOCX)</string>
+    <string name="action_import_file_cd">Import file</string>
+    <string name="action_importing_file">Extracting...</string>
+    <string name="importing_file_status">Reading and cleaning text from file...</string>
+    <string name="action_scan_ocr">Scan Page (OCR)</string>
+    <string name="action_scanning_ocr">Reading text from image...</string>
+    <string name="action_auto_tashkeel">Auto-Tashkeel</string>
+    <string name="action_tashkeeling_loading">Diacritizing...</string>
+    <string name="action_undo_tashkeel">Undo</string>
+    <string name="tashkeel_progress_chunk">Applying Arabic diacritics (section %1$d of %2$d)...</string>
+    <string name="tashkeel_progress_single">Applying accurate Arabic diacritics...</string>
+    <string name="tashkeel_progress_connecting">Connecting to smart diacritizer...</string>
+    <string name="dismiss_error_cd">Dismiss error message</string>
+    <string name="editor_placeholder">Paste or write English, Arabic, or mixed bilingual text here...\n\nSupports unlimited length, lecture notes, arrows (→), Markdown headers (###), sound effect tags ([whoosh], [ding], [chime], [pause]), and medical formulas (20G, IV, 100 mL/kg × 10 kg = 1000 mL).</string>
+    <string name="editor_stats_pages"> · ~%1$d pages</string>
+    <string name="editor_stats_summary">%1$d words%2$s · %3$d chars</string>
+    <string name="editor_chunks_count">%1$d chunks</string>
+
+    <!-- SFX Bar -->
+    <string name="sfx_bar_title">Transition Sound Effects (SFX)</string>
+    <string name="sfx_upload_custom">Upload Custom SFX</string>
+    <string name="sfx_clear_custom_cd">Remove custom sound effect</string>
+    <string name="sfx_label_whoosh">Transition</string>
+    <string name="sfx_label_ding">Alert</string>
+    <string name="sfx_label_chime">Success</string>
+    <string name="sfx_label_pause">Pause 1.5s</string>
+    <string name="sfx_label_custom">Custom SFX</string>
+
+    <!-- Voice & Synthesis Settings -->
+    <string name="voice_settings_header">Voice &amp; Synthesis Engine</string>
+    <string name="settings_speech_engine">SPEECH ENGINE</string>
+    <string name="settings_processing_mode">PROCESSING MODE</string>
+    <string name="settings_pacing_style">PACING STYLE</string>
+    <string name="settings_neural_voices">NEURAL VOICES</string>
+    <string name="settings_arabic_voice_label">Arabic Neural Voice</string>
+    <string name="settings_english_voice_label">English Neural Voice</string>
+    <string name="voice_choose_cd">Choose %1$s</string>
+    <string name="picker_arabic_title">Select Arabic Neural Voice</string>
+    <string name="picker_english_title">Select English Neural Voice</string>
+    <string name="voice_selected_cd">Selected</string>
+    <string name="settings_speech_rate">SPEECH RATE</string>
+    <string name="settings_resilience_header">Resilience &amp; Stream Concurrency</string>
+    <string name="settings_expand_advanced_cd">Expand advanced settings</string>
+    <string name="settings_auto_fallback_title">Automatic Voice Fallback</string>
+    <string name="settings_auto_fallback_subtitle">Switch to compatible voice on drop</string>
+    <string name="settings_max_retries">Max Retries per Chunk</string>
+    <string name="settings_parallel_streams">Parallel WebSocket Streams</string>
+
+    <!-- TtsMode / Pacing / Engine labels -->
+    <string name="mode_auto_title">Auto Bilingual</string>
+    <string name="mode_auto_subtitle">Smart AR/EN language switching</string>
+    <string name="mode_medical_title">Structured Medical</string>
+    <string name="mode_medical_subtitle">Arrows, gauges, clinical notes &amp; formulas</string>
+    <string name="mode_ar_only_title">Arabic Only</string>
+    <string name="mode_ar_only_subtitle">Force Arabic neural voice for all lines</string>
+    <string name="mode_en_only_title">English Only</string>
+    <string name="mode_en_only_subtitle">Force English neural voice for all lines</string>
+    <string name="pacing_lecture_title">Lecture</string>
+    <string name="pacing_lecture_subtitle">Smooth flowing clinical cadence</string>
+    <string name="pacing_study_title">Study</string>
+    <string name="pacing_study_subtitle">Crisp pauses between terms</string>
+    <string name="engine_auto_fallback_title">Auto Self-Healing (4-Tier)</string>
+    <string name="engine_auto_fallback_subtitle">Edge → Cloud Translate → Android TTS → Phonetic AR-to-EN</string>
+    <string name="engine_edge_only_title">Cloud Priority + Self-Heal</string>
+    <string name="engine_edge_only_subtitle">Prioritizes Edge &amp; Cloud MP3, auto-heals to local TTS</string>
+    <string name="engine_android_local_title">Offline Local (TTS + Phonetic)</string>
+    <string name="engine_android_local_subtitle">Device Android TTS with Arabic-to-English phonetic fallback</string>
+
+    <!-- Auto-Tashkeel, Silence Remover & Studio Mastering -->
+    <string name="settings_auto_tashkeel_title">Auto-Tashkeel Before Speech</string>
+    <string name="settings_auto_tashkeel_subtitle">Automatically adds Arabic diacritics for free via Mishkal or the offline local engine without an API key</string>
+    <string name="settings_silence_remover_title">Remove Silent Pauses</string>
+    <string name="settings_silence_remover_subtitle">Trims long silent gaps between sentences with a 50ms safety margin to avoid clipped words</string>
+    <string name="settings_max_silence_label">Maximum Silence Between Sentences</string>
+    <string name="silence_value_format">%1$s s (%2$d ms)</string>
+    <string name="silence_preset_fast">0.15 s · Fast</string>
+    <string name="silence_preset_natural">0.30 s · Natural</string>
+    <string name="silence_preset_calm">0.45 s · Balanced</string>
+    <string name="settings_mastering_title">Studio Mastering</string>
+    <string name="settings_mastering_subtitle">Dynamic compression (-18dB · 3:1), normalization (-1.0 dBFS), and peak limiting</string>
+    <string name="settings_mastering_level_label">Mastering Level</string>
+    <string name="mastering_level_standard_title">Standard</string>
+    <string name="mastering_level_standard_subtitle">For books &amp; lectures</string>
+    <string name="mastering_level_podcast_title">Podcast Boost</string>
+    <string name="mastering_level_podcast_subtitle">For YouTube &amp; TikTok</string>
+
+    <!-- About -->
+    <string name="settings_about_title">About</string>
+    <string name="settings_about_app_line">Edge TTS Studio · Bilingual Text-to-Speech Engine</string>
+
+    <!-- Progress Card -->
+    <string name="progress_processing_chunks">Processing audio chunks...</string>
+    <string name="progress_dismiss_cd">Dismiss progress panel</string>
+    <string name="progress_chunks_counter">Chunks: %1$d/%2$d</string>
+    <string name="progress_chunks_skipped_suffix"> (%1$d skipped)</string>
+    <string name="progress_more_chunks">+ %1$d more chunks in pipeline</string>
+    <string name="chunk_status_done">Done</string>
+    <string name="chunk_status_synthesizing">Synthesizing</string>
+    <string name="chunk_status_retrying">Retry #%1$d</string>
+    <string name="chunk_status_skipped">Skipped</string>
+    <string name="chunk_status_failed">Failed</string>
+    <string name="chunk_status_pending">Queued</string>
+    <string name="action_install_tts_voice">Install Arabic Voice Pack / TTS Settings</string>
+
+    <!-- Audio Player -->
+    <string name="player_audio_ready">%1$s Audio Ready</string>
+    <string name="player_segments_meta">%1$s · %2$d segments · %3$s</string>
+    <string name="player_metric_duration">Duration</string>
+    <string name="player_metric_render_time">Render Time</string>
+    <string name="player_metric_saved">Saved</string>
+    <string name="player_metric_words">Words</string>
+    <string name="player_skip_back_cd">Skip back 5 seconds</string>
+    <string name="player_skip_forward_cd">Skip forward 5 seconds</string>
+    <string name="player_play_cd">Play</string>
+    <string name="player_pause_cd">Pause</string>
+    <string name="player_mute_cd">Mute</string>
+    <string name="player_unmute_cd">Unmute</string>
+
+    <!-- Sleep Timer -->
+    <string name="sleep_timer_title">Smart Sleep Timer</string>
+    <string name="sleep_timer_subtitle">Gradually fades out volume over the last 10 seconds before pausing playback.</string>
+    <string name="sleep_timer_end_of_track">At end of current segment</string>
+    <string name="sleep_timer_cancel">Cancel Timer</string>
+    <string name="sleep_timer_cd">Sleep Timer</string>
+    <string name="sleep_timer_close_cd">Close</string>
+    <string name="sleep_timer_status_end_of_track">Stopping at end of current segment</string>
+    <string name="sleep_timer_status_active">Sleep timer active</string>
+    <string name="sleep_timer_fading_out">Fading out volume...</string>
+    <string name="sleep_timer_duration_header">Auto-stop duration</string>
+    <string name="sleep_timer_minutes_format">%1$d min</string>
+
+    <!-- Background Music Card -->
+    <string name="bgm_title">Background Music</string>
+    <string name="bgm_subtitle">Background Music Mixer</string>
+    <string name="bgm_pick_audio">Choose Audio File</string>
+    <string name="bgm_change_audio">Change File</string>
+    <string name="bgm_clear_cd">Remove background music</string>
+    <string name="bgm_empty_hint">Pick an audio track from your device to mix automatically behind the speech.</string>
+    <string name="bgm_volume_label">Music Volume</string>
+    <string name="bgm_loop_fade_hint">Automatically loops or trims to match speech duration + 2s fade-out at the end.</string>
+    <string name="bgm_mixing_loading">Mixing audio...</string>
+    <string name="bgm_apply_mix_button">Mix Music with Current Audio (%1$d%%)</string>
+
+    <!-- Save Dialog -->
+    <string name="save_audio_dialog_title">Save Audio File</string>
+    <string name="save_srt_dialog_title">Export Subtitles (SRT)</string>
+    <string name="save_dialog_filename_label">File Name (%1$s)</string>
+    <string name="save_dialog_clear_cd">Clear filename</string>
+    <string name="save_dialog_final_name">Final name: %1$s</string>
+    <string name="save_dialog_folder_label">Save Folder</string>
+    <string name="save_dialog_change_folder">Change Folder</string>
+    <string name="save_dialog_reset_folder">Restore Default Folder (Download/EdgeTTSStudio)</string>
+
+    <!-- Presets & Guide -->
+    <string name="presets_sheet_title">Sample Bilingual &amp; Medical Presets</string>
+    <string name="presets_sheet_subtitle">Tap any manuscript to test automatic bilingual segmentation, arrows, and neural voices.</string>
+    <string name="guide_sheet_title">Bilingual Edge TTS Architecture</string>
+    <string name="guide_item_1_title">1. Bilingual AR/EN Language Splitter</string>
+    <string name="guide_item_1_body">Detects Arabic and English spans inside every sentence, attaches neutral punctuation to the nearest speakable span, and assigns separate Arabic and English Microsoft Edge Neural Voices automatically.</string>
+    <string name="guide_item_2_title">2. Medical &amp; Markdown Normalizer</string>
+    <string name="guide_item_2_body">Expands nursing/clinical abbreviations (IV, PICC, TPN, ECG, 20G → 20 gauge, gtt/mL → drops per milliliter, mL/kg × kg = mL) and strips Markdown headings, tables, and arrows cleanly.</string>
+    <string name="guide_item_3_title">3. Fault-Tolerant Synthesis &amp; Resume</string>
+    <string name="guide_item_3_body">Every audio chunk is verified for valid MPEG sync frames before promotion. Failed or cancelled jobs keep verified chunks on disk so Resume Job continues from the exact remaining segments.</string>
+
+    <!-- Project History & Folders -->
+    <string name="history_sheet_title">Project History</string>
+    <string name="history_sheet_subtitle">Sorted newest first · Organize your lectures by subject</string>
+    <string name="history_close_cd">Close history</string>
+    <string name="history_search_hint">Search inside past manuscripts...</string>
+    <string name="history_search_cd">Search</string>
+    <string name="history_clear_search_cd">Clear search</string>
+    <string name="history_empty_title">No saved projects yet</string>
+    <string name="history_empty_subtitle">Every text successfully converted into speech is automatically saved here so you can edit or export it anytime.</string>
+    <string name="history_search_empty">No results match your search</string>
+    <string name="history_action_load">Open in Editor</string>
+    <string name="history_action_export">Export</string>
+    <string name="history_action_regenerate_export">Regenerate &amp; Save</string>
+    <string name="history_action_delete">Delete</string>
+    <string name="history_folder_all">All</string>
+    <string name="history_folder_uncategorized">Uncategorized</string>
+    <string name="history_folder_new">+ New Folder</string>
+    <string name="history_folder_new_title">Create Folder / Subject</string>
+    <string name="history_folder_rename_title">Rename Folder</string>
+    <string name="history_folder_name_label">Folder Name</string>
+    <string name="history_folder_name_hint">Subject name (e.g., Internal Medicine, Surgery...)</string>
+    <string name="history_folder_color_label">Folder Color</string>
+    <string name="history_folder_options_cd">Options for folder %1$s</string>
+    <string name="history_folder_move_action">Move to Folder</string>
+    <string name="history_folder_move_title">Move Project to Folder</string>
+    <string name="history_folder_selected_cd">Currently selected</string>
+    <string name="history_folder_rename_action">Rename</string>
+    <string name="history_folder_delete_action">Delete Folder</string>
+    <string name="history_folder_delete_confirm_title">Delete Folder?</string>
+    <string name="history_folder_delete_dynamic_title">Delete folder \"%1$s\"?</string>
+    <string name="history_folder_delete_confirm_body">Only this folder will be deleted. All lectures and projects inside it will remain safely saved under «All» (Uncategorized).</string>
+    <string name="history_folder_delete_preserved_count">Projects that will stay saved in history: %1$d</string>
+    <string name="history_folder_empty">No projects in this folder yet</string>
+    <string name="history_project_word_count">%1$d words</string>
+    <string name="history_project_audio_cached">Audio Cached</string>
+    <string name="history_project_audio_regenerate">Regenerate on Export</string>
+
+    <!-- Folder Colors -->
+    <string name="folder_color_cyan">Medical Cyan</string>
+    <string name="folder_color_emerald">Emerald Green</string>
+    <string name="folder_color_amber">Amber</string>
+    <string name="folder_color_purple">Purple</string>
+    <string name="folder_color_red">Red</string>
+    <string name="folder_color_royal_blue">Royal Blue</string>
+
+    <!-- Tips Banner -->
+    <string name="tips_banner_title">Important Tips &amp; Guidelines</string>
+    <string name="tips_banner_collapsed_offline">Important Tips · Offline</string>
+    <string name="tips_banner_collapse">Collapse</string>
+    <string name="tips_banner_collapse_cd">Collapse tips</string>
+    <string name="tips_banner_expand">Show Tips</string>
+    <string name="tips_internet_title">Internet Connection</string>
+    <string name="tips_internet_body">Make sure you are connected to the internet for high-quality neural voices, while Page Scan (OCR) and local diacritization work offline for free with no API key required.</string>
+    <string name="tips_internet_status_online">Online</string>
+    <string name="tips_internet_badge_offline">Offline</string>
+    <string name="tips_internet_status_offline">Offline — please connect to the internet before starting</string>
+    <string name="tips_size_title">Ideal Content Size &amp; Splitting</string>
+    <string name="tips_size_body">We recommend keeping each batch under 15 pages (~4,000 words). For longer documents, split them into 15-page stages for fast, reliable conversion.</string>
+    <string name="tips_pages_badge">~%1$d pages</string>
+    <string name="tips_page_warning_cd">Text size warning</string>
+    <string name="tips_page_limit_warning_body">Current text is estimated at %1$d pages (%2$d words), which exceeds 15 pages. Splitting it into %3$d stages (15 pages each) is recommended for faster conversion.</string>
+
+    <!-- History Tab Screen -->
+    <string name="history_screen_title">Job History &amp; Audio Library</string>
+    <string name="history_screen_subtitle">Independent per-job storage with MP3 export and resume support.</string>
+    <string name="history_refresh_cd">Refresh job history</string>
+    <string name="history_jobs_empty_title">No Saved Audio Jobs Yet</string>
+    <string name="history_jobs_empty_subtitle">Generate your first bilingual MP3 in the Studio tab. Each job is saved independently with its manuscript and audio.</string>
+    <string name="history_job_delete_cd">Delete job</string>
+    <string name="history_job_segments_prefix">Segments: %1$d/%2$d</string>
+    <string name="action_play">Play</string>
+    <string name="action_resume">Resume</string>
+    <string name="action_load_text">Load Text</string>
+    <string name="job_status_completed">COMPLETED</string>
+    <string name="job_status_cancelled">CANCELLED</string>
+    <string name="job_status_failed">FAILED</string>
+
+    <!-- Inspector Screen -->
+    <string name="inspector_screen_title">Normalization &amp; Segment Inspector</string>
+    <string name="inspector_screen_subtitle">Audit applied cleanup rules, medical expansions, and language-tagged synthesis chunks.</string>
+    <string name="inspector_empty_title">No Text to Inspect Yet</string>
+    <string name="inspector_empty_subtitle">Write or load a preset in the Studio tab to inspect bilingual segments and medical normalization.</string>
+    <string name="inspector_audit_title">Completeness Audit: %1$s%%</string>
+    <string name="inspector_badge_lines">Lines: %1$d/%2$d</string>
+    <string name="inspector_badge_chunks">Chunks: %1$d</string>
+    <string name="inspector_badge_speakable">Speakable: %1$d</string>
+    <string name="inspector_badge_sfx">SFX: %1$d</string>
+    <string name="inspector_badge_skipped">Skipped: %1$d</string>
+    <string name="inspector_badge_mode">Mode: %1$s</string>
+    <string name="inspector_rules_title">Applied Normalization Rules (%1$d)</string>
+    <string name="inspector_tab_segments">Detected Segments (%1$d)</string>
+    <string name="inspector_tab_normalized">Normalized Text</string>
+    <string name="inspector_segment_sfx_label">Sound effect tag</string>
+    <string name="inspector_segment_counts">%1$d words · %2$d chars</string>
+    <string name="inspector_line_suffix"> · line %1$d</string>
+    <string name="inspector_status_sfx">Sound Effect (Non-TTS)</string>
+    <string name="inspector_status_speakable">Speakable</string>
+    <string name="inspector_status_skipped">Skipped (Punctuation)</string>
+
+    <!-- Diagnostics Screen -->
+    <string name="diagnostics_screen_title">System &amp; Voice Diagnostics</string>
+    <string name="diagnostics_screen_subtitle">Verify Microsoft Edge Neural WebSocket connectivity, Arabic/English voices, and MP3 frame integrity.</string>
+    <string name="diagnostics_probe_title">Live Neural Health Probe</string>
+    <string name="diagnostics_probe_subtitle">Tests %1$s + %2$s</string>
+    <string name="diagnostics_testing">Testing...</string>
+    <string name="action_run_diagnostics">Run Diagnostics</string>
+    <string name="diagnostics_ready_title">Ready to Probe Edge TTS Service</string>
+    <string name="diagnostics_ready_subtitle">Tap Run Diagnostics above to measure round-trip latency for both Arabic and English neural synthesis.</string>
+    <string name="diagnostics_status_pass">ALL CHECKS PASSED</string>
+    <string name="diagnostics_status_warn">WARNINGS DETECTED</string>
+    <string name="diagnostics_status_fail">CONNECTIVITY ISSUE</string>
+    <string name="diagnostics_arch_title">Defense-in-Depth Architecture</string>
+    <string name="diagnostics_arch_body">Every chunk is filtered through a Unicode phonetic speakability guard so punctuation-only fragments never trigger NoAudioReceived errors. Clock skew on HTTP 403 is auto-corrected via the server Date header, and failed chunks automatically retry with jittered exponential backoff, voice fallback, and adaptive halving.</string>
+
+    <!-- ViewModel Banners & Stats -->
+    <string name="vm_imported_file">Imported text from \"%1$s\" (%2$d chars)</string>
+    <string name="vm_import_failed">Failed to extract text from file</string>
+    <string name="vm_ocr_success">Scanned page locally via ML Kit (%1$d chars)</string>
+    <string name="vm_ocr_failed">Unable to read text from image</string>
+    <string name="vm_preset_loaded">Loaded preset: %1$s</string>
+    <string name="vm_tashkeel_empty_error">Please enter Arabic text first.</string>
+    <string name="vm_tashkeel_no_arabic">The current text does not contain Arabic words to diacritize.</string>
+    <string name="vm_tashkeel_success">Arabic text diacritized — tap Undo to restore original text</string>
+    <string name="vm_tashkeel_failed">Failed to diacritize text: %1$s</string>
+    <string name="vm_tashkeel_restored">Original undiacritized text restored</string>
+    <string name="vm_bgm_selected">Background music selected: %1$s (%2$d%%)</string>
+    <string name="vm_bgm_load_failed">Unable to load background music file</string>
+    <string name="vm_bgm_removed_restored">Removed background music and restored mastered audio</string>
+    <string name="vm_bgm_cleared">Background music cleared</string>
+    <string name="vm_custom_sfx_bound">Linked custom SFX (%1$s) to %2$s tag</string>
+    <string name="vm_custom_sfx_load_failed">Unable to load custom sound effect file</string>
+    <string name="vm_custom_sfx_cleared">Custom sound effect removed</string>
+    <string name="vm_bgm_default_name">Background music</string>
+    <string name="vm_bgm_pick_first">Please select a background music file first.</string>
+    <string name="vm_bgm_zero_vol">Music level is 0% — kept speech without music</string>
+    <string name="vm_bgm_mixed_success">Mixed \"%1$s\" at %2$d%% with smooth fade</string>
+    <string name="vm_bgm_mix_failed">Background music mix failed: %1$s</string>
+    <string name="vm_generate_empty_text">Please enter or paste text before generating audio.</string>
+    <string name="vm_tashkeel_before_tts">Auto-diacritizing Arabic text before generating audio...</string>
+    <string name="vm_tashkeel_before_tts_failed">Auto-diacritization failed before speech: %1$s</string>
+    <string name="vm_folder_name_required">Please enter a folder name first.</string>
+    <string name="vm_folder_created">Created folder \"%1$s\"</string>
+    <string name="vm_folder_name_empty">Folder name cannot be empty.</string>
+    <string name="vm_folder_renamed">Renamed folder to \"%1$s\"</string>
+    <string name="vm_folder_deleted">Deleted folder \"%1$s\"; all its projects remain in All</string>
+    <string name="vm_project_moved_folder">Moved project to folder \"%1$s\"</string>
+    <string name="vm_project_moved_uncategorized">Moved project back to Uncategorized</string>
+    <string name="vm_project_opened_editor">Opened project in editor (%1$d words)</string>
+    <string name="vm_generation_in_progress">Audio generation is currently running, please wait until it finishes.</string>
+    <string name="vm_srt_timing_missing">Could not find segment timing data for this file.</string>
+    <string name="vm_project_deleted">Project and its temporary audio deleted to save space</string>
+    <string name="vm_loaded_saved_audio">Loaded saved audio (%1$ss)</string>
+    <string name="vm_loaded_manuscript">Loaded manuscript from job %1$s</string>
+    <string name="vm_saved_banner">Saved %1$s to: %2$s</string>
+    <string name="vm_saved_notice">Saved %1$s to:\n%2$s</string>
+    <string name="vm_save_failed">Save failed: %1$s</string>
+    <string name="vm_srt_exported_banner">Exported %1$s to: %2$s</string>
+    <string name="vm_srt_exported_notice">Exported subtitles %1$s to:\n%2$s</string>
+    <string name="vm_srt_export_failed">Subtitle export failed: %1$s</string>
+    <string name="vm_stats_lang_neutral">Neutral</string>
+    <string name="vm_stats_lang_bilingual">Bilingual (%1$d%% AR · %2$d%% EN)</string>
+    <string name="vm_stats_lang_arabic">Arabic</string>
+    <string name="vm_stats_lang_english">English</string>
+
+    <!-- Contact & Feedback -->
+    <string name="contact_feedback_title">Contact Us &amp; Suggestions</string>
+    <string name="contact_feedback_subtitle">edgettsstudio@gmail.com</string>
+    <string name="contact_feedback_copied_toast">Copied contact email to clipboard: edgettsstudio@gmail.com</string>
+
+    <!-- Share App -->
+    <string name="share_app_title">Share App</string>
+    <string name="share_app_subtitle">Official Telegram Channel · t.me/EdgeTTSStudio</string>
+    <string name="share_app_chooser_title">Share Edge TTS Studio</string>
+    <string name="share_app_message">🎙️ Try Edge TTS Studio! Convert text, PDFs, Word files, and book pages into natural AI speech with auto-language switching. Download it now from our official Telegram channel: https://t.me/EdgeTTSStudio</string>
+
+    <!-- Join Official Telegram Channel -->
+    <string name="telegram_channel_title">Join Official Telegram Channel</string>
+    <string name="telegram_channel_subtitle">Follow updates &amp; download latest versions</string>
+    <string name="telegram_channel_open_failed_copied">Could not open browser or Telegram. Copied channel link: https://t.me/EdgeTTSStudio</string>
+
+    <!-- Global Crash Diagnostics & Safe Mode -->
+    <string name="crash_dialog_title">Unexpected Error Caught</string>
+    <string name="crash_dialog_subtitle">The app prevented an abrupt crash and captured the exact diagnostic details below:</string>
+    <string name="crash_location_label">Source Location</string>
+    <string name="crash_exception_label">Error Type</string>
+    <string name="crash_message_label">Error Message</string>
+    <string name="crash_stacktrace_label">Full Stack Trace</string>
+    <string name="crash_action_copy">Copy Error Details</string>
+    <string name="crash_copied_toast">Copied error diagnostics to clipboard</string>
+    <string name="crash_action_dismiss">Continue</string>
+    <string name="crash_action_restart">Restart App</string>
+
+    <!-- Bottom Ad Container -->
+    <string name="ad_banner_placeholder_label">Banner Ad Space · 320×50</string>
+    <string name="ad_banner_container_cd">Bottom banner advertisement container</string>
+</resources>

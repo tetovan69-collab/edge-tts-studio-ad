@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix Remix Remix Remix Remix Remix Edge TTS Studio",
+  "description": "Bilingual Arabic-English Neural Text-to-Speech Studio with smart text normalization, medical abbreviation expansion, live chunk synthesis, and MP3 export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="108dp"
+        android:height="108dp"
+        android:gravity="center">
+        <shape android:shape="oval">
+            <solid android:color="@color/splash_icon_background" />
+        </shape>
+    </item>
+    <item
+        android:width="68dp"
+        android:height="68dp"
+        android:drawable="@drawable/edge_tts_icon_fg"
+        android:gravity="center" />
+</layer-list>

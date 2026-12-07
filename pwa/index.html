@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Edge TTS Studio · Bilingual AR/EN Voice PWA</title>
+
+  <!-- PWA Manifest & Theme -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#090E1A" />
+  <meta name="description" content="Bilingual Arabic-English Text-to-Speech Studio PWA for iOS, macOS, and Android." />
+
+  <!-- Apple iOS / iPadOS / macOS Safari Web App Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Edge TTS Studio" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top App Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 id="appTitle">Edge TTS Studio</h1>
+          <span id="appSubtitle" class="brand-subtitle">Bilingual AR · EN Web Studio</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="installPwaBtn" class="btn btn-tonal hidden" type="button">
+          <span id="installPwaLabel">Install App</span>
+        </button>
+        <button id="shareAppTopBtn" class="btn btn-tonal" type="button" aria-label="Share App">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+            <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92c0-1.61-1.31-2.92-2.92-2.92z"/>
+          </svg>
+          <span id="shareAppTopLabel" class="hide-compact">Share App</span>
+        </button>
+        <button id="langToggleBtn" class="btn btn-outline" type="button">العربية / EN</button>
+        <button id="themeToggleBtn" class="btn btn-icon" type="button" aria-label="Toggle theme">🌙</button>
+      </div>
+    </header>
+
+    <!-- iOS Safari Add to Home Screen Instructional Banner -->
+    <aside id="iosInstallBanner" class="ios-install-banner hidden" role="region" aria-label="iOS Install Guide">
+      <div class="ios-install-content">
+        <div class="ios-install-icon" aria-hidden="true">📲</div>
+        <div class="ios-install-text">
+          <strong id="iosInstallTitle">Install Edge TTS Studio on your iPhone / iPad</strong>
+          <p id="iosInstallBody">
+            Tap the <strong>Share</strong> button <span class="ios-share-glyph">⬆️</span> in Safari, then choose <strong>"Add to Home Screen"</strong> to run full-screen like a native app.
+          </p>
+        </div>
+      </div>
+      <button id="dismissIosBannerBtn" class="btn btn-ghost" type="button" aria-label="Dismiss">✕</button>
+    </aside>
+
+    <!-- Responsive Two-Column Studio Grid (1 column on Mobile, 2 columns on macOS/iPad) -->
+    <main class="studio-grid">
+      <!-- Left / Primary Column: Manuscript Editor & Playback -->
+      <section class="column-primary">
+        <article class="card hero-card">
+          <div class="hero-badges">
+            <span class="badge badge-primary">EN · AR</span>
+            <span class="badge badge-secondary" id="platformBadge">PWA · Safari / Chrome</span>
+            <span class="badge badge-outline" id="offlineStatusBadge">Online</span>
+          </div>
+          <p id="heroDesc" class="hero-desc">
+            Automatic Arabic &amp; English switching, medical abbreviation normalization, Safari Web Audio playback, and Blob MP3/WAV export.
+          </p>
+        </article>
+
+        <!-- Manuscript Input Card -->
+        <article class="card">
+          <div class="card-header">
+            <h2 id="editorHeading">Manuscript Input</h2>
+            <div class="header-actions">
+              <button id="loadSampleBtn" class="btn btn-chip" type="button">Load Bilingual Sample</button>
+              <button id="importTxtBtn" class="btn btn-chip" type="button">Import TXT</button>
+              <input id="importFileInput" type="file" accept=".txt,.md,.srt,text/plain" class="hidden" />
+              <button id="clearTextBtn" class="btn btn-chip btn-danger-ghost" type="button">Clear</button>
+            </div>
+          </div>
+
+          <textarea
+            id="manuscriptInput"
+            rows="9"
+            dir="auto"
+            placeholder="Write or paste Arabic, English, or mixed medical/academic text here... Supports [whoosh], [ding], [chime], [pause], arrows (→), and medical abbreviations (IV, ECG, 20G, mL/kg)."
+          ></textarea>
+
+          <div class="sfx-toolbar">
+            <span id="sfxLabel" class="muted-label">SFX Tags:</span>
+            <button class="btn btn-sfx" type="button" data-sfx="[whoosh]">[whoosh]</button>
+            <button class="btn btn-sfx" type="button" data-sfx="[ding]">[ding]</button>
+            <button class="btn btn-sfx" type="button" data-sfx="[chime]">[chime]</button>
+            <button class="btn btn-sfx" type="button" data-sfx="[pause]">[pause]</button>
+          </div>
+
+          <div class="editor-footer">
+            <span id="textStatsLabel" class="mono-stat">0 words · 0 chars</span>
+            <span id="segmentCountLabel" class="mono-stat">0 segments</span>
+          </div>
+        </article>
+
+        <!-- Playback & Web Audio / Safari Blob Export Card -->
+        <article class="card player-card">
+          <div class="card-header">
+            <h2 id="playerHeading">Voice Playback &amp; Audio Export</h2>
+            <span id="playbackStateBadge" class="badge badge-outline">Idle</span>
+          </div>
+
+          <div class="cta-row">
+            <button id="speakBtn" class="btn btn-primary" type="button">
+              <span id="speakBtnLabel">Speak Now (Device Neural/System TTS)</span>
+            </button>
+            <button id="pauseResumeBtn" class="btn btn-tonal" type="button" disabled>Pause</button>
+            <button id="stopSpeechBtn" class="btn btn-outline" type="button" disabled>Stop</button>
+          </div>
+
+          <div class="progress-track-wrap">
+            <div class="progress-meta">
+              <span id="activeSegmentLabel" class="muted-label">Ready</span>
+              <span id="progressCounterLabel" class="mono-stat">0 / 0</span>
+            </div>
+            <div class="progress-bar">
+              <div id="progressFill" class="progress-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Safari-Compatible Web Audio + Blob URL Export -->
+          <div class="export-section">
+            <div class="export-header">
+              <div>
+                <h3 id="exportHeading">Safari Web Audio &amp; Downloadable Audio</h3>
+                <p id="exportSubtext" class="muted-text">
+                  Renders an audio buffer (MP3 via Edge Proxy URL, or Web Audio SFX + speech timeline WAV offline) playable via Web Audio API and downloadable via Safari-compatible Blob URL.
+                </p>
+              </div>
+            </div>
+
+            <div class="cta-row">
+              <button id="renderAudioBtn" class="btn btn-secondary" type="button">
+                <span id="renderAudioBtnLabel">Render &amp; Preview Audio</span>
+              </button>
+              <button id="downloadAudioBtn" class="btn btn-outline" type="button" disabled>
+                <span id="downloadAudioBtnLabel">Download Audio (Blob)</span>
+              </button>
+            </div>
+
+            <!-- Inline Safari playsinline audio element + Web Audio controls -->
+            <div id="audioPreviewBox" class="audio-preview hidden">
+              <audio id="safariAudioPlayer" controls playsinline preload="auto"></audio>
+              <div class="audio-meta-row">
+                <span id="renderedFormatBadge" class="badge badge-primary">WAV</span>
+                <span id="renderedSizeLabel" class="mono-stat">0 KB</span>
+                <button id="webAudioPlayBtn" class="btn btn-chip" type="button">Play via Web Audio API</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Right / Secondary Column: Voice Settings, Segment Inspector & About/Telegram -->
+      <aside class="column-secondary">
+        <article class="card">
+          <div class="card-header">
+            <h2 id="settingsHeading">Voice &amp; Synthesis Settings</h2>
+          </div>
+
+          <div class="field-group">
+            <label for="modeSelect" id="modeLabel">Processing Mode</label>
+            <select id="modeSelect">
+              <option value="auto" id="optModeAuto">Auto Bilingual (AR / EN)</option>
+              <option value="medical" id="optModeMedical">Structured Medical (Expand Abbreviations)</option>
+              <option value="ar" id="optModeAr">Arabic Only</option>
+              <option value="en" id="optModeEn">English Only</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="arabicVoiceSelect" id="arabicVoiceLabel">Arabic Voice (window.speechSynthesis)</label>
+            <select id="arabicVoiceSelect"></select>
+          </div>
+
+          <div class="field-group">
+            <label for="englishVoiceSelect" id="englishVoiceLabel">English Voice (window.speechSynthesis)</label>
+            <select id="englishVoiceSelect"></select>
+          </div>
+
+          <div class="field-group">
+            <div class="range-header">
+              <label for="rateRange" id="rateLabel">Speech Rate</label>
+              <span id="rateValueLabel" class="mono-stat">1.00x</span>
+            </div>
+            <input id="rateRange" type="range" min="0.6" max="1.6" step="0.05" value="1.0" />
+          </div>
+
+          <div class="field-group">
+            <label for="proxyUrlInput" id="proxyUrlLabel">Optional Edge TTS MP3 Server URL</label>
+            <input
+              id="proxyUrlInput"
+              type="url"
+              placeholder="https://your-edge-tts-proxy.example.com/synthesize"
+            />
+            <span id="proxyUrlHint" class="muted-text">
+              Leave blank to use built-in Safari/Chrome window.speechSynthesis + Web Audio API offline.
+            </span>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Share App Button -->
+          <button id="shareAppSettingsBtn" class="action-card share-card" type="button">
+            <span class="action-card-icon share-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92c0-1.61-1.31-2.92-2.92-2.92z"/>
+              </svg>
+            </span>
+            <span class="action-card-body">
+              <strong id="shareCardTitle">Share App</strong>
+              <small id="shareCardSub">Official Telegram Channel · t.me/EdgeTTSStudio</small>
+            </span>
+            <span class="action-chevron" aria-hidden="true">›</span>
+          </button>
+
+          <!-- About & Join Official Telegram Channel -->
+          <div class="about-box">
+            <div class="about-header">
+              <strong id="aboutTitle">About</strong>
+              <span id="aboutLine" class="muted-text">Edge TTS Studio · Cross-Platform PWA (iOS · macOS · Android)</span>
+            </div>
+
+            <button id="joinTelegramBtn" class="action-card telegram-card" type="button">
+              <span class="action-card-icon telegram-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                  <path d="M21.42 3.72L2.91 10.86c-1.26.5-1.25 1.21-.23 1.52l4.75 1.48 11-6.94c.52-.32.99-.15.6.2l-8.91 8.04-.35 4.93c.51 0 .74-.23 1.02-.51l2.45-2.38 5.1 3.77c.94.52 1.62.25 1.85-.87l3.35-15.79c.34-1.29-.67-1.16-2.14-.59z"/>
+                </svg>
+              </span>
+              <span class="action-card-body">
+                <strong id="telegramTitle">Join Official Telegram Channel</strong>
+                <small id="telegramSub">Follow updates &amp; download latest versions</small>
+              </span>
+              <span class="action-chevron telegram-chevron" aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Bilingual Segment Preview -->
+        <article class="card">
+          <div class="card-header">
+            <h2 id="segmentsHeading">Detected Segments</h2>
+          </div>
+          <div id="segmentsList" class="segments-list"></div>
+        </article>
+      </aside>
+    </main>
+
+    <div id="toastBanner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+
+    <!-- Fixed 50px Bottom Ad Container -->
+    <aside id="bottomAdContainer" class="bottom-ad-container" role="complementary" aria-label="Advertisement">
+      <div class="bottom-ad-slot">
+        <!-- =================================================================== -->
+        <!-- PLACE YOUR BANNER AD CODE HERE (50px Fixed Bottom Ad Container)     -->
+        <!-- ضع كود إعلان البانر (Banner Ad) هنا - ارتفاع الحاوية الثابت 50px      -->
+        <!-- Example: Google AdSense <ins class="adsbygoogle"> or ad script      -->
+        <!-- =================================================================== -->
+        <div id="adBannerPlaceholder" class="bottom-ad-placeholder">
+          <span id="adBannerLabel">Banner Ad Space · 320×50</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
