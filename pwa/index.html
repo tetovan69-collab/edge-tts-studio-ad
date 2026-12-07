@@ -2,289 +2,720 @@
 <html lang="en" dir="ltr" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Edge TTS Studio · Bilingual AR/EN Voice PWA</title>
-
-  <!-- PWA Manifest & Theme -->
-  <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#090E1A" />
-  <meta name="description" content="Bilingual Arabic-English Text-to-Speech Studio PWA for iOS, macOS, and Android." />
-
-  <!-- Apple iOS / iPadOS / macOS Safari Web App Tags -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>Edge TTS Studio — Bilingual Arabic-English Neural TTS</title>
+  <meta name="description" content="Edge TTS Studio — Bilingual Arabic-English Neural TTS, Medical Normalization, Auto-Tashkeel, SFX, BGM Mixer, Broadcast Mastering & Offline Playback." />
+  <meta name="theme-color" content="#0891B2" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Edge TTS Studio" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-title" content="Edge TTS" />
+  <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
-
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top App Bar -->
-    <header class="top-bar">
-      <div class="brand">
-        <div class="brand-emblem" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-            <path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4" />
-          </svg>
+    <!-- Top App Bar (matches Android StudioApp TopAppBar) -->
+    <header class="top-app-bar" id="topAppBar">
+      <div class="top-bar-inner">
+        <div class="brand-cluster">
+          <img src="./icons/icon-192.png" alt="Edge TTS Studio" class="brand-icon" />
+          <div class="brand-titles">
+            <h1 class="brand-title" data-i18n="appName">Edge TTS Studio</h1>
+          </div>
         </div>
-        <div class="brand-text">
-          <h1 id="appTitle">Edge TTS Studio</h1>
-          <span id="appSubtitle" class="brand-subtitle">Bilingual AR · EN Web Studio</span>
+        <div class="top-bar-actions">
+          <button type="button" class="top-chip-btn" id="btnToggleLang" aria-label="Switch Language">
+            <span class="icon-svg">🌐</span>
+            <span id="langToggleText">العربية</span>
+          </button>
+          <button type="button" class="top-icon-btn badge-host" id="btnOpenProjectHistory" aria-label="Project History">
+            <span>🗂️</span>
+            <span class="badge-pill hidden" id="projectHistoryBadge">0</span>
+          </button>
+          <button type="button" class="top-icon-btn" id="btnTopShare" aria-label="Share App">
+            <span>📤</span>
+          </button>
+          <button type="button" class="top-icon-btn" id="btnToggleTheme" aria-label="Toggle Theme">
+            <span id="themeIconGlyph">☀️</span>
+          </button>
         </div>
-      </div>
-
-      <div class="top-actions">
-        <button id="installPwaBtn" class="btn btn-tonal hidden" type="button">
-          <span id="installPwaLabel">Install App</span>
-        </button>
-        <button id="shareAppTopBtn" class="btn btn-tonal" type="button" aria-label="Share App">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
-            <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92c0-1.61-1.31-2.92-2.92-2.92z"/>
-          </svg>
-          <span id="shareAppTopLabel" class="hide-compact">Share App</span>
-        </button>
-        <button id="langToggleBtn" class="btn btn-outline" type="button">العربية / EN</button>
-        <button id="themeToggleBtn" class="btn btn-icon" type="button" aria-label="Toggle theme">🌙</button>
       </div>
     </header>
 
-    <!-- iOS Safari Add to Home Screen Instructional Banner -->
-    <aside id="iosInstallBanner" class="ios-install-banner hidden" role="region" aria-label="iOS Install Guide">
-      <div class="ios-install-content">
-        <div class="ios-install-icon" aria-hidden="true">📲</div>
-        <div class="ios-install-text">
-          <strong id="iosInstallTitle">Install Edge TTS Studio on your iPhone / iPad</strong>
-          <p id="iosInstallBody">
-            Tap the <strong>Share</strong> button <span class="ios-share-glyph">⬆️</span> in Safari, then choose <strong>"Add to Home Screen"</strong> to run full-screen like a native app.
-          </p>
-        </div>
-      </div>
-      <button id="dismissIosBannerBtn" class="btn btn-ghost" type="button" aria-label="Dismiss">✕</button>
-    </aside>
-
-    <!-- Responsive Two-Column Studio Grid (1 column on Mobile, 2 columns on macOS/iPad) -->
-    <main class="studio-grid">
-      <!-- Left / Primary Column: Manuscript Editor & Playback -->
-      <section class="column-primary">
-        <article class="card hero-card">
-          <div class="hero-badges">
-            <span class="badge badge-primary">EN · AR</span>
-            <span class="badge badge-secondary" id="platformBadge">PWA · Safari / Chrome</span>
-            <span class="badge badge-outline" id="offlineStatusBadge">Online</span>
-          </div>
-          <p id="heroDesc" class="hero-desc">
-            Automatic Arabic &amp; English switching, medical abbreviation normalization, Safari Web Audio playback, and Blob MP3/WAV export.
-          </p>
-        </article>
-
-        <!-- Manuscript Input Card -->
-        <article class="card">
-          <div class="card-header">
-            <h2 id="editorHeading">Manuscript Input</h2>
-            <div class="header-actions">
-              <button id="loadSampleBtn" class="btn btn-chip" type="button">Load Bilingual Sample</button>
-              <button id="importTxtBtn" class="btn btn-chip" type="button">Import TXT</button>
-              <input id="importFileInput" type="file" accept=".txt,.md,.srt,text/plain" class="hidden" />
-              <button id="clearTextBtn" class="btn btn-chip btn-danger-ghost" type="button">Clear</button>
-            </div>
-          </div>
-
-          <textarea
-            id="manuscriptInput"
-            rows="9"
-            dir="auto"
-            placeholder="Write or paste Arabic, English, or mixed medical/academic text here... Supports [whoosh], [ding], [chime], [pause], arrows (→), and medical abbreviations (IV, ECG, 20G, mL/kg)."
-          ></textarea>
-
-          <div class="sfx-toolbar">
-            <span id="sfxLabel" class="muted-label">SFX Tags:</span>
-            <button class="btn btn-sfx" type="button" data-sfx="[whoosh]">[whoosh]</button>
-            <button class="btn btn-sfx" type="button" data-sfx="[ding]">[ding]</button>
-            <button class="btn btn-sfx" type="button" data-sfx="[chime]">[chime]</button>
-            <button class="btn btn-sfx" type="button" data-sfx="[pause]">[pause]</button>
-          </div>
-
-          <div class="editor-footer">
-            <span id="textStatsLabel" class="mono-stat">0 words · 0 chars</span>
-            <span id="segmentCountLabel" class="mono-stat">0 segments</span>
-          </div>
-        </article>
-
-        <!-- Playback & Web Audio / Safari Blob Export Card -->
-        <article class="card player-card">
-          <div class="card-header">
-            <h2 id="playerHeading">Voice Playback &amp; Audio Export</h2>
-            <span id="playbackStateBadge" class="badge badge-outline">Idle</span>
-          </div>
-
-          <div class="cta-row">
-            <button id="speakBtn" class="btn btn-primary" type="button">
-              <span id="speakBtnLabel">Speak Now (Device Neural/System TTS)</span>
-            </button>
-            <button id="pauseResumeBtn" class="btn btn-tonal" type="button" disabled>Pause</button>
-            <button id="stopSpeechBtn" class="btn btn-outline" type="button" disabled>Stop</button>
-          </div>
-
-          <div class="progress-track-wrap">
-            <div class="progress-meta">
-              <span id="activeSegmentLabel" class="muted-label">Ready</span>
-              <span id="progressCounterLabel" class="mono-stat">0 / 0</span>
-            </div>
-            <div class="progress-bar">
-              <div id="progressFill" class="progress-fill" style="width: 0%;"></div>
-            </div>
-          </div>
-
-          <div class="divider"></div>
-
-          <!-- Safari-Compatible Web Audio + Blob URL Export -->
-          <div class="export-section">
-            <div class="export-header">
-              <div>
-                <h3 id="exportHeading">Safari Web Audio &amp; Downloadable Audio</h3>
-                <p id="exportSubtext" class="muted-text">
-                  Renders an audio buffer (MP3 via Edge Proxy URL, or Web Audio SFX + speech timeline WAV offline) playable via Web Audio API and downloadable via Safari-compatible Blob URL.
-                </p>
-              </div>
-            </div>
-
-            <div class="cta-row">
-              <button id="renderAudioBtn" class="btn btn-secondary" type="button">
-                <span id="renderAudioBtnLabel">Render &amp; Preview Audio</span>
-              </button>
-              <button id="downloadAudioBtn" class="btn btn-outline" type="button" disabled>
-                <span id="downloadAudioBtnLabel">Download Audio (Blob)</span>
-              </button>
-            </div>
-
-            <!-- Inline Safari playsinline audio element + Web Audio controls -->
-            <div id="audioPreviewBox" class="audio-preview hidden">
-              <audio id="safariAudioPlayer" controls playsinline preload="auto"></audio>
-              <div class="audio-meta-row">
-                <span id="renderedFormatBadge" class="badge badge-primary">WAV</span>
-                <span id="renderedSizeLabel" class="mono-stat">0 KB</span>
-                <button id="webAudioPlayBtn" class="btn btn-chip" type="button">Play via Web Audio API</button>
-              </div>
-            </div>
-          </div>
-        </article>
-      </section>
-
-      <!-- Right / Secondary Column: Voice Settings, Segment Inspector & About/Telegram -->
-      <aside class="column-secondary">
-        <article class="card">
-          <div class="card-header">
-            <h2 id="settingsHeading">Voice &amp; Synthesis Settings</h2>
-          </div>
-
-          <div class="field-group">
-            <label for="modeSelect" id="modeLabel">Processing Mode</label>
-            <select id="modeSelect">
-              <option value="auto" id="optModeAuto">Auto Bilingual (AR / EN)</option>
-              <option value="medical" id="optModeMedical">Structured Medical (Expand Abbreviations)</option>
-              <option value="ar" id="optModeAr">Arabic Only</option>
-              <option value="en" id="optModeEn">English Only</option>
-            </select>
-          </div>
-
-          <div class="field-group">
-            <label for="arabicVoiceSelect" id="arabicVoiceLabel">Arabic Voice (window.speechSynthesis)</label>
-            <select id="arabicVoiceSelect"></select>
-          </div>
-
-          <div class="field-group">
-            <label for="englishVoiceSelect" id="englishVoiceLabel">English Voice (window.speechSynthesis)</label>
-            <select id="englishVoiceSelect"></select>
-          </div>
-
-          <div class="field-group">
-            <div class="range-header">
-              <label for="rateRange" id="rateLabel">Speech Rate</label>
-              <span id="rateValueLabel" class="mono-stat">1.00x</span>
-            </div>
-            <input id="rateRange" type="range" min="0.6" max="1.6" step="0.05" value="1.0" />
-          </div>
-
-          <div class="field-group">
-            <label for="proxyUrlInput" id="proxyUrlLabel">Optional Edge TTS MP3 Server URL</label>
-            <input
-              id="proxyUrlInput"
-              type="url"
-              placeholder="https://your-edge-tts-proxy.example.com/synthesize"
-            />
-            <span id="proxyUrlHint" class="muted-text">
-              Leave blank to use built-in Safari/Chrome window.speechSynthesis + Web Audio API offline.
-            </span>
-          </div>
-
-          <div class="divider"></div>
-
-          <!-- Share App Button -->
-          <button id="shareAppSettingsBtn" class="action-card share-card" type="button">
-            <span class="action-card-icon share-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-                <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92c0-1.61-1.31-2.92-2.92-2.92z"/>
-              </svg>
-            </span>
-            <span class="action-card-body">
-              <strong id="shareCardTitle">Share App</strong>
-              <small id="shareCardSub">Official Telegram Channel · t.me/EdgeTTSStudio</small>
-            </span>
-            <span class="action-chevron" aria-hidden="true">›</span>
-          </button>
-
-          <!-- About & Join Official Telegram Channel -->
-          <div class="about-box">
-            <div class="about-header">
-              <strong id="aboutTitle">About</strong>
-              <span id="aboutLine" class="muted-text">Edge TTS Studio · Cross-Platform PWA (iOS · macOS · Android)</span>
-            </div>
-
-            <button id="joinTelegramBtn" class="action-card telegram-card" type="button">
-              <span class="action-card-icon telegram-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-                  <path d="M21.42 3.72L2.91 10.86c-1.26.5-1.25 1.21-.23 1.52l4.75 1.48 11-6.94c.52-.32.99-.15.6.2l-8.91 8.04-.35 4.93c.51 0 .74-.23 1.02-.51l2.45-2.38 5.1 3.77c.94.52 1.62.25 1.85-.87l3.35-15.79c.34-1.29-.67-1.16-2.14-.59z"/>
-                </svg>
-              </span>
-              <span class="action-card-body">
-                <strong id="telegramTitle">Join Official Telegram Channel</strong>
-                <small id="telegramSub">Follow updates &amp; download latest versions</small>
-              </span>
-              <span class="action-chevron telegram-chevron" aria-hidden="true">↗</span>
-            </button>
-          </div>
-        </article>
-
-        <!-- Bilingual Segment Preview -->
-        <article class="card">
-          <div class="card-header">
-            <h2 id="segmentsHeading">Detected Segments</h2>
-          </div>
-          <div id="segmentsList" class="segments-list"></div>
-        </article>
+    <!-- Desktop / Tablet Side Navigation Rail + Main Content Workspace -->
+    <div class="workspace-frame">
+      <aside class="nav-rail" aria-label="Main Navigation">
+        <button type="button" class="nav-rail-item active" data-tab="studio">
+          <span class="nav-glyph">🎙️</span>
+          <span class="nav-label" data-i18n="navStudio">Studio</span>
+        </button>
+        <button type="button" class="nav-rail-item" data-tab="inspector">
+          <span class="nav-glyph">🔍</span>
+          <span class="nav-label" data-i18n="navInspector">Inspector</span>
+        </button>
+        <button type="button" class="nav-rail-item" data-tab="history">
+          <span class="nav-glyph">🕒</span>
+          <span class="nav-label" data-i18n="navHistory">History</span>
+        </button>
+        <button type="button" class="nav-rail-item" data-tab="diagnostics">
+          <span class="nav-glyph">🩺</span>
+          <span class="nav-label" data-i18n="navDiagnostics">Health</span>
+        </button>
       </aside>
-    </main>
 
-    <div id="toastBanner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+      <main class="main-scroll" id="mainScroll">
+        <!-- ==================== TAB 1: STUDIO ==================== -->
+        <section class="tab-panel active" id="tab-studio">
+          <!-- Hero Card -->
+          <div class="hero-card">
+            <div class="hero-badges">
+              <span class="hero-pill">EN · AR</span>
+              <span class="hero-pill hero-pill-sec">NEURAL WAV</span>
+              <span class="hero-pill hero-pill-net" id="heroNetBadge">● Online</span>
+            </div>
+            <h2 class="hero-title" data-i18n="heroTitle">Bilingual Studio</h2>
+            <p class="hero-subtitle" data-i18n="heroSubtitle">Text normalization · Medical & auto-tashkeel · Offline fallback</p>
+            <div class="hero-actions">
+              <button type="button" class="hero-btn hero-btn-primary" id="btnOpenPresets">
+                <span>✨</span> <span data-i18n="heroPresetsBtn">Sample Presets</span>
+              </button>
+              <button type="button" class="hero-btn hero-btn-outline" id="btnOpenGuide">
+                <span>📖</span> <span data-i18n="heroGuideBtn">Guide</span>
+              </button>
+            </div>
+          </div>
 
-    <!-- Fixed 50px Bottom Ad Container -->
-    <aside id="bottomAdContainer" class="bottom-ad-container" role="complementary" aria-label="Advertisement">
-      <div class="bottom-ad-slot">
-        <!-- =================================================================== -->
-        <!-- PLACE YOUR BANNER AD CODE HERE (50px Fixed Bottom Ad Container)     -->
-        <!-- ضع كود إعلان البانر (Banner Ad) هنا - ارتفاع الحاوية الثابت 50px      -->
-        <!-- Example: Google AdSense <ins class="adsbygoogle"> or ad script      -->
-        <!-- =================================================================== -->
-        <div id="adBannerPlaceholder" class="bottom-ad-placeholder">
-          <span id="adBannerLabel">Banner Ad Space · 320×50</span>
-        </div>
+          <!-- Important Tips Banner -->
+          <div class="card tips-card" id="tipsBannerCard">
+            <button type="button" class="tips-header" id="btnToggleTips">
+              <div class="tips-title-row">
+                <span class="tips-icon">💡</span>
+                <span class="card-title-sm" data-i18n="tipsTitle">Important Tips</span>
+                <span class="mono-pill" id="tipsPagesBadge">~1 pages</span>
+              </div>
+              <span class="chevron-icon" id="tipsChevron">▾</span>
+            </button>
+            <div class="tips-body" id="tipsBody">
+              <div class="status-strip status-strip-online" id="tipsNetStrip">
+                <span id="tipsNetIcon">🌐</span>
+                <span id="tipsNetText">Internet connection active</span>
+              </div>
+              <div class="status-strip status-strip-info">
+                <span>📄</span>
+                <span data-i18n="tipsPageLimitBody">Recommended per generation: max ~15 pages (~4,000 words) for smooth speed & best audio quality.</span>
+              </div>
+              <div class="status-strip status-strip-warn hidden" id="tipsLongTextAlert">
+                <span>⚠️</span>
+                <div>
+                  <strong id="tipsLongTitle">Long text warning</strong>
+                  <p id="tipsLongDesc" class="subtext-xs"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="studio-columns">
+            <!-- Left Column: Manuscript, SFX, Progress, Player, BGM -->
+            <div class="studio-col-main">
+              <!-- Manuscript Input Card -->
+              <div class="card">
+                <div class="card-header-row">
+                  <div>
+                    <h3 class="card-title" data-i18n="manuscriptTitle">Manuscript Input</h3>
+                    <p class="subtext-xs" id="languageStatsLabel">Neutral</p>
+                  </div>
+                  <div class="mini-toolbar">
+                    <button type="button" class="chip-btn mono-text" id="btnCycleDir" title="Text Direction">AUTO</button>
+                    <button type="button" class="chip-btn" id="btnPasteText">📋 <span data-i18n="pasteBtn">Paste</span></button>
+                    <button type="button" class="chip-btn chip-btn-danger" id="btnClearText">✕ <span data-i18n="clearBtn">Clear</span></button>
+                  </div>
+                </div>
+
+                <!-- Import, OCR, Auto-Tashkeel Action Bar -->
+                <div class="action-bar">
+                  <button type="button" class="tonal-btn" id="btnImportFile">
+                    <span>📂</span> <span data-i18n="importBtn">Import File</span>
+                  </button>
+                  <button type="button" class="tonal-btn" id="btnScanOcr">
+                    <span>📷</span> <span data-i18n="scanBtn">Scan Page (OCR)</span>
+                  </button>
+                  <button type="button" class="tonal-btn tonal-btn-primary" id="btnAutoTashkeel">
+                    <span>۞</span> <span data-i18n="tashkeelBtn">Auto-Tashkeel</span>
+                  </button>
+                  <button type="button" class="tonal-btn hidden" id="btnUndoTashkeel">
+                    <span>↩️</span> <span data-i18n="tashkeelUndoBtn">Undo</span>
+                  </button>
+                </div>
+                <input type="file" id="inputDocumentFile" accept=".txt,.md,.srt,.docx,.pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf" class="hidden" />
+                <input type="file" id="inputOcrImage" accept="image/*" class="hidden" />
+
+                <!-- Tashkeel Progress & Error -->
+                <div class="inline-progress hidden" id="tashkeelProgressWrap">
+                  <div class="progress-bar-track"><div class="progress-bar-fill" id="tashkeelProgressBar"></div></div>
+                  <span class="mono-text subtext-xs" id="tashkeelProgressLabel">0 / 0</span>
+                </div>
+                <div class="alert-error hidden" id="tashkeelErrorBanner">
+                  <span id="tashkeelErrorText"></span>
+                  <button type="button" class="icon-close-xs" id="btnDismissTashkeelErr">✕</button>
+                </div>
+
+                <!-- Transition Sound Effects (SFX) Bar -->
+                <div class="sfx-panel">
+                  <div class="sfx-header-row">
+                    <span class="label-sm" data-i18n="sfxLabel">Transition Sound Effects</span>
+                    <div class="sfx-custom-controls">
+                      <button type="button" class="chip-btn" id="btnUploadCustomSfx">🔔 <span data-i18n="sfxUploadCustom">Upload Custom SFX</span></button>
+                      <button type="button" class="chip-btn chip-btn-danger hidden" id="btnClearCustomSfx" data-i18n="sfxClearCustom">Clear</button>
+                    </div>
+                  </div>
+                  <input type="file" id="inputCustomSfx" accept="audio/*" class="hidden" />
+                  <p class="subtext-xs hidden" id="customSfxNameLabel"></p>
+                  <div class="sfx-chips-row" id="sfxChipsRow">
+                    <!-- Populated via JS -->
+                  </div>
+                </div>
+
+                <textarea id="manuscriptInput" class="manuscript-textarea" rows="10" spellcheck="false"></textarea>
+
+                <div class="manuscript-footer">
+                  <span class="mono-text subtext-xs" id="footerStatsText">0 words · ~0 pages · 0 chars</span>
+                  <span class="mono-pill" id="footerChunksBadge">0 chunks</span>
+                </div>
+              </div>
+
+              <!-- Live Synthesis Progress Card -->
+              <div class="card hidden" id="progressCard">
+                <div class="card-header-row">
+                  <div class="progress-title-cluster">
+                    <span class="spinner hidden" id="progressSpinner"></span>
+                    <div>
+                      <h3 class="card-title-sm" id="progressStageTitle">Synthesizing...</h3>
+                      <p class="subtext-xs" id="progressStageLabel"></p>
+                    </div>
+                  </div>
+                  <div class="progress-right-meta">
+                    <span class="mono-pill" id="progressPercentBadge">0%</span>
+                    <span class="mono-text subtext-xs" id="progressElapsedText">0.0s</span>
+                  </div>
+                </div>
+                <div class="progress-bar-track"><div class="progress-bar-fill" id="synthesisProgressBar"></div></div>
+                <div class="chunk-list" id="chunkProgressList"></div>
+                <div class="progress-actions">
+                  <button type="button" class="outlined-btn danger hidden" id="btnProgressCancel" data-i18n="cancelBtn">Cancel</button>
+                  <button type="button" class="outlined-btn hidden" id="btnProgressDismiss" data-i18n="dismissBtn">Dismiss</button>
+                </div>
+              </div>
+
+              <!-- Audio Player Card -->
+              <div class="card hidden" id="playerCard">
+                <div class="card-header-row">
+                  <div>
+                    <h3 class="card-title" id="playerReadyTitle" data-i18n="playerReadyWav">WAV Audio Ready</h3>
+                    <p class="subtext-xs" id="playerMetaSubtitle"></p>
+                  </div>
+                  <div class="player-top-actions">
+                    <button type="button" class="chip-btn" id="btnPlayerShare">📤 <span data-i18n="playerShareBtn">Share</span></button>
+                    <button type="button" class="chip-btn chip-btn-primary" id="btnPlayerSave">💾 <span data-i18n="playerSaveBtn">Save</span></button>
+                    <button type="button" class="chip-btn" id="btnPlayerSrt">💬 <span data-i18n="playerSrtBtn">Export SRT</span></button>
+                  </div>
+                </div>
+
+                <div class="metrics-grid-3">
+                  <div class="metric-tile">
+                    <span class="metric-lbl" data-i18n="metricDuration">Duration</span>
+                    <strong class="metric-val mono-text" id="metricDurationVal">00:00</strong>
+                  </div>
+                  <div class="metric-tile">
+                    <span class="metric-lbl" data-i18n="metricRender">Render Time</span>
+                    <strong class="metric-val mono-text" id="metricRenderVal">0.0s</strong>
+                  </div>
+                  <div class="metric-tile">
+                    <span class="metric-lbl" data-i18n="metricWords">Words</span>
+                    <strong class="metric-val mono-text" id="metricWordsVal">0</strong>
+                  </div>
+                </div>
+
+                <div class="scrubber-box">
+                  <input type="range" id="playerScrubber" min="0" max="1000" value="0" class="range-slider" />
+                  <div class="scrubber-times mono-text subtext-xs">
+                    <span id="playerCurrentTime">00:00</span>
+                    <span id="playerTotalTime">00:00</span>
+                  </div>
+                </div>
+
+                <div class="transport-controls">
+                  <button type="button" class="transport-btn" id="btnSkipBack">⏪ <span data-i18n="skipBack">-5s</span></button>
+                  <button type="button" class="play-fab" id="btnPlayPause" aria-label="Play / Pause">▶</button>
+                  <button type="button" class="transport-btn" id="btnSkipFwd"><span data-i18n="skipFwd">+5s</span> ⏩</button>
+                </div>
+
+                <div class="player-volume-row">
+                  <button type="button" class="chip-btn" id="btnMuteToggle">🔊</button>
+                  <input type="range" id="playerVolumeSlider" min="0" max="100" value="100" class="range-slider flex-1" />
+                  <button type="button" class="chip-btn" id="btnOpenSleepTimer">
+                    <span>🌙</span>
+                    <span id="sleepTimerBtnLabel" data-i18n="sleepTimerBtn">Sleep Timer</span>
+                  </button>
+                </div>
+
+                <div class="speed-pills-row" id="speedPillsRow">
+                  <button type="button" class="speed-pill" data-speed="0.75">0.75x</button>
+                  <button type="button" class="speed-pill active" data-speed="1">1.0x</button>
+                  <button type="button" class="speed-pill" data-speed="1.25">1.25x</button>
+                  <button type="button" class="speed-pill" data-speed="1.5">1.5x</button>
+                  <button type="button" class="speed-pill" data-speed="2">2.0x</button>
+                </div>
+              </div>
+
+              <!-- Background Music Card -->
+              <div class="card">
+                <div class="card-header-row">
+                  <h3 class="card-title-sm" data-i18n="bgmTitle">Background Music Mix</h3>
+                  <div class="mini-toolbar">
+                    <button type="button" class="chip-btn" id="btnPickBgm">🎵 <span data-i18n="bgmPickBtn">Pick Audio File</span></button>
+                    <button type="button" class="chip-btn chip-btn-danger hidden" id="btnClearBgm" data-i18n="bgmClearBtn">Clear</button>
+                  </div>
+                </div>
+                <input type="file" id="inputBgmFile" accept="audio/*" class="hidden" />
+                <p class="subtext-xs" id="bgmTrackLabel" data-i18n="bgmNoTrack">No background music selected</p>
+                <div class="slider-group">
+                  <div class="slider-header">
+                    <span class="label-sm" id="bgmVolumeLabel">Music Volume: 15%</span>
+                  </div>
+                  <input type="range" id="bgmVolumeSlider" min="0" max="100" value="15" class="range-slider" />
+                </div>
+                <p class="subtext-xs" data-i18n="bgmHint">Loops automatically & applies 2s fade-out at the end.</p>
+                <button type="button" class="outlined-btn full-width hidden" id="btnMixBgmNow">🎛️ Mix Music with Current Audio</button>
+              </div>
+            </div>
+
+            <!-- Right Column: Voice & Synthesis Settings Card + Generate CTA -->
+            <div class="studio-col-side">
+              <div class="card">
+                <h3 class="card-title" data-i18n="settingsTitle">Voice & Synthesis Settings</h3>
+
+                <!-- App Language Row -->
+                <div class="setting-row-card">
+                  <div>
+                    <div class="label-md" data-i18n="appLangLabel">App Language</div>
+                    <div class="subtext-xs" data-i18n="appLangSub">Switch between Arabic and English interface</div>
+                  </div>
+                  <button type="button" class="chip-btn chip-btn-primary" id="btnSettingsLangSwitch">العربية / EN</button>
+                </div>
+
+                <!-- Speech Engine Mode -->
+                <div class="setting-block">
+                  <div class="section-label" data-i18n="engineSection">Speech Engine Mode</div>
+                  <div class="selector-list" id="engineSelectorList">
+                    <button type="button" class="select-card active" data-engine="auto_fallback">
+                      <strong data-i18n="engineAutoTitle">Auto Self-Healing</strong>
+                      <span data-i18n="engineAutoSub">Proxy / Cloud -> Browser Neural -> Phonetic AR-to-EN</span>
+                    </button>
+                    <button type="button" class="select-card" data-engine="edge_only">
+                      <strong data-i18n="engineCloudTitle">Cloud Priority</strong>
+                      <span data-i18n="engineCloudSub">Edge Proxy & Cloud MP3, falls back to local voice</span>
+                    </button>
+                    <button type="button" class="select-card" data-engine="android_local">
+                      <strong data-i18n="engineLocalTitle">Offline Local (Browser TTS)</strong>
+                      <span data-i18n="engineLocalSub">Device SpeechSynthesis with Arabic-to-English phonetic fallback</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Processing Mode -->
+                <div class="setting-block">
+                  <div class="section-label" data-i18n="modeSection">Processing Mode</div>
+                  <div class="selector-grid-2" id="modeSelectorGrid">
+                    <button type="button" class="select-card active" data-mode="auto">
+                      <strong data-i18n="modeAutoTitle">Auto Bilingual</strong>
+                      <span data-i18n="modeAutoSub">Smart AR/EN switching</span>
+                    </button>
+                    <button type="button" class="select-card" data-mode="structured_medical">
+                      <strong data-i18n="modeMedicalTitle">Structured Medical</strong>
+                      <span data-i18n="modeMedicalSub">Arrows, gauges & formulas</span>
+                    </button>
+                    <button type="button" class="select-card" data-mode="arabic_only">
+                      <strong data-i18n="modeArTitle">Arabic Only</strong>
+                      <span data-i18n="modeArSub">Force Arabic voice</span>
+                    </button>
+                    <button type="button" class="select-card" data-mode="english_only">
+                      <strong data-i18n="modeEnTitle">English Only</strong>
+                      <span data-i18n="modeEnSub">Force English voice</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Medical Pacing Style -->
+                <div class="setting-block hidden" id="pacingSectionBlock">
+                  <div class="section-label" data-i18n="pacingSection">Medical Pacing Style</div>
+                  <div class="selector-grid-2" id="pacingSelectorGrid">
+                    <button type="button" class="select-card active" data-pacing="lecture">
+                      <strong data-i18n="pacingLectureTitle">Lecture</strong>
+                      <span data-i18n="pacingLectureSub">Smooth clinical cadence</span>
+                    </button>
+                    <button type="button" class="select-card" data-pacing="study">
+                      <strong data-i18n="pacingStudyTitle">Study</strong>
+                      <span data-i18n="pacingStudySub">Crisp pauses between terms</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Neural Voices Pickers -->
+                <div class="setting-block">
+                  <div class="section-label" data-i18n="voicesSection">Neural Voices</div>
+                  <div class="voice-pickers-col">
+                    <button type="button" class="voice-trigger-card" id="btnPickArabicVoice">
+                      <div>
+                        <span class="subtext-xs" data-i18n="arabicVoiceLabel">Arabic Voice</span>
+                        <div class="label-md" id="selectedArabicVoiceName">🇪🇬 Salma (Egypt)</div>
+                      </div>
+                      <span>⌄</span>
+                    </button>
+                    <button type="button" class="voice-trigger-card" id="btnPickEnglishVoice">
+                      <div>
+                        <span class="subtext-xs" data-i18n="englishVoiceLabel">English Voice</span>
+                        <div class="label-md" id="selectedEnglishVoiceName">🇺🇸 Aria (US Standard)</div>
+                      </div>
+                      <span>⌄</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Speech Rate Slider -->
+                <div class="slider-group">
+                  <div class="slider-header">
+                    <span class="section-label" id="rateValueLabel">Speech Rate: 0%</span>
+                  </div>
+                  <input type="range" id="rateSlider" min="-50" max="100" step="5" value="0" class="range-slider" />
+                </div>
+
+                <!-- Advanced Resilience Controls Accordion -->
+                <div class="accordion-box">
+                  <button type="button" class="accordion-trigger" id="btnToggleResilience">
+                    <span data-i18n="resilienceTitle">Advanced Resilience Controls</span>
+                    <span id="resilienceChevron">▸</span>
+                  </button>
+                  <div class="accordion-content hidden" id="resilienceBody">
+                    <label class="switch-row">
+                      <div>
+                        <div class="label-sm" data-i18n="fallbackToggleTitle">Automatic Voice Fallback</div>
+                        <div class="subtext-xs" data-i18n="fallbackToggleSub">Auto-switch to secondary voice on failure</div>
+                      </div>
+                      <input type="checkbox" id="chkAutoFallback" checked class="studio-switch" />
+                    </label>
+                    <div class="setting-inline">
+                      <span class="label-sm" data-i18n="retriesLabel">Max Retries per Chunk</span>
+                      <div class="chip-group" id="retriesChipGroup">
+                        <button type="button" class="chip-btn" data-retries="2">2</button>
+                        <button type="button" class="chip-btn active" data-retries="3">3</button>
+                        <button type="button" class="chip-btn" data-retries="4">4</button>
+                        <button type="button" class="chip-btn" data-retries="5">5</button>
+                      </div>
+                    </div>
+                    <div class="setting-inline">
+                      <span class="label-sm" data-i18n="concurrencyLabel">Parallel Streams</span>
+                      <div class="chip-group" id="concurrencyChipGroup">
+                        <button type="button" class="chip-btn" data-concurrency="1">1x</button>
+                        <button type="button" class="chip-btn active" data-concurrency="2">2x</button>
+                        <button type="button" class="chip-btn" data-concurrency="3">3x</button>
+                        <button type="button" class="chip-btn" data-concurrency="4">4x</button>
+                      </div>
+                    </div>
+                    <div class="setting-block">
+                      <label class="label-sm" for="edgeProxyUrlInput" data-i18n="proxyUrlLabel">Optional Edge TTS HTTP Proxy URL</label>
+                      <input type="url" id="edgeProxyUrlInput" class="studio-input mono-text" placeholder="https://your-edge-tts-proxy.example/synthesize" />
+                      <p class="subtext-xs" data-i18n="proxyUrlHint">Leave empty to use direct Cloud + Local Browser Neural synthesis</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Auto-Tashkeel Before Speech -->
+                <label class="switch-row">
+                  <div>
+                    <div class="label-sm" data-i18n="autoTashkeelTitle">Auto-Tashkeel Before Speech</div>
+                    <div class="subtext-xs" data-i18n="autoTashkeelSub">Automatically diacritize Arabic text before synthesis</div>
+                  </div>
+                  <input type="checkbox" id="chkAutoTashkeelBefore" class="studio-switch" />
+                </label>
+
+                <!-- Remove Silent Pauses -->
+                <div class="setting-panel-group">
+                  <label class="switch-row">
+                    <div>
+                      <div class="label-sm" data-i18n="silenceRemoverTitle">Remove Silent Pauses</div>
+                      <div class="subtext-xs" data-i18n="silenceRemoverSub">Trim overly long dead air between sentences</div>
+                    </div>
+                    <input type="checkbox" id="chkSilenceRemover" class="studio-switch" />
+                  </label>
+                  <div class="sub-panel hidden" id="silenceControlsSub">
+                    <div class="slider-header">
+                      <span class="subtext-xs" id="maxSilenceLabel">Maximum Silence Between Sentences: 0.30s</span>
+                    </div>
+                    <input type="range" id="maxSilenceSlider" min="100" max="600" step="50" value="300" class="range-slider" />
+                    <div class="chip-group" id="silencePresetsRow">
+                      <button type="button" class="chip-btn" data-silence="150" data-i18n="presetFast">0.15s Fast</button>
+                      <button type="button" class="chip-btn active" data-silence="300" data-i18n="presetNatural">0.30s Natural</button>
+                      <button type="button" class="chip-btn" data-silence="450" data-i18n="presetBalanced">0.45s Balanced</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Broadcast Studio Mastering -->
+                <div class="setting-panel-group">
+                  <label class="switch-row">
+                    <div>
+                      <div class="label-sm" data-i18n="masteringTitle">Broadcast Studio Mastering</div>
+                      <div class="subtext-xs" data-i18n="masteringSub">Dynamic compression, normalization & limiter</div>
+                    </div>
+                    <input type="checkbox" id="chkStudioMastering" checked class="studio-switch" />
+                  </label>
+                  <div class="selector-grid-2" id="masteringLevelGrid">
+                    <button type="button" class="select-card active" data-mastering="standard">
+                      <strong data-i18n="masteringStdTitle">Standard</strong>
+                      <span data-i18n="masteringStdSub">For books & lectures</span>
+                    </button>
+                    <button type="button" class="select-card" data-mastering="podcast_boost">
+                      <strong data-i18n="masteringBoostTitle">Podcast Boost</strong>
+                      <span data-i18n="masteringBoostSub">For YouTube & TikTok</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Share, Contact & Telegram Community -->
+                <div class="community-stack">
+                  <button type="button" class="action-tile-btn" id="btnSettingsShare">
+                    <span class="tile-ico">📤</span>
+                    <div class="tile-txt">
+                      <strong data-i18n="shareAppTitle">Share App with Friends</strong>
+                      <span data-i18n="shareAppSub">Invite colleagues to bilingual neural TTS studio</span>
+                    </div>
+                    <span>›</span>
+                  </button>
+                  <button type="button" class="action-tile-btn" id="btnContactUs">
+                    <span class="tile-ico">✉️</span>
+                    <div class="tile-txt">
+                      <strong data-i18n="contactTitle">Contact Us & Suggestions</strong>
+                      <span class="mono-text" data-i18n="contactSub">edgettsstudio@gmail.com</span>
+                    </div>
+                    <span>›</span>
+                  </button>
+                  <div class="about-mini-card">
+                    <strong data-i18n="aboutTitle">About Studio PWA</strong>
+                    <p class="subtext-xs" data-i18n="aboutSub">Full Android-parity bilingual neural studio running locally & offline in your browser.</p>
+                  </div>
+                  <a href="https://t.me/EdgeTTSStudio" target="_blank" rel="noopener noreferrer" class="telegram-cta-btn">
+                    <span>✈️</span>
+                    <span data-i18n="telegramBtn">Join Official Telegram Channel</span>
+                  </a>
+                </div>
+              </div>
+
+              <!-- Sticky Generate Audio CTA -->
+              <button type="button" class="generate-cta-btn" id="btnGenerateMain">
+                <span id="generateCtaIcon">🎙️</span>
+                <span id="generateCtaText" data-i18n="generateCta">Generate Audio</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: INSPECTOR ==================== -->
+        <section class="tab-panel" id="tab-inspector">
+          <div id="inspectorContent"></div>
+        </section>
+
+        <!-- ==================== TAB 3: HISTORY (SAVED JOBS) ==================== -->
+        <section class="tab-panel" id="tab-history">
+          <div class="card">
+            <div class="card-header-row">
+              <h2 class="card-title" data-i18n="historyTitle">Saved Synthesis Jobs</h2>
+              <button type="button" class="chip-btn" id="btnRefreshJobs">🔄 <span data-i18n="historyRefresh">Refresh</span></button>
+            </div>
+            <div id="savedJobsContainer" class="jobs-list"></div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 4: DIAGNOSTICS ==================== -->
+        <section class="tab-panel" id="tab-diagnostics">
+          <div class="card diag-hero-card">
+            <div class="card-header-row">
+              <div>
+                <h2 class="card-title" data-i18n="diagTitle">Neural Health Probe</h2>
+                <p class="subtext-xs" data-i18n="diagSub">Verify browser speech engines, Web Audio DSP, IndexedDB persistence & connectivity.</p>
+              </div>
+              <button type="button" class="hero-btn hero-btn-primary" id="btnRunDiagnostics">
+                <span>🩺</span> <span id="diagRunBtnText" data-i18n="diagRunBtn">Run Live Probe</span>
+              </button>
+            </div>
+          </div>
+          <div id="diagnosticsReportContainer"></div>
+          <div class="card">
+            <h3 class="card-title-sm" data-i18n="diagArchTitle">Defense-in-Depth Architecture</h3>
+            <p class="subtext-xs" data-i18n="diagArchBody"></p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar (sits cleanly above fixed 320x50 bottom ad) -->
+    <nav class="bottom-nav-bar" aria-label="Bottom Navigation">
+      <button type="button" class="bottom-nav-item active" data-tab="studio">
+        <span class="nav-glyph">🎙️</span>
+        <span class="nav-label" data-i18n="navStudio">Studio</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-tab="inspector">
+        <span class="nav-glyph">🔍</span>
+        <span class="nav-label" data-i18n="navInspector">Inspector</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-tab="history">
+        <span class="nav-glyph">🕒</span>
+        <span class="nav-label" data-i18n="navHistory">History</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-tab="diagnostics">
+        <span class="nav-glyph">🩺</span>
+        <span class="nav-label" data-i18n="navDiagnostics">Health</span>
+      </button>
+    </nav>
+
+    <!-- Fixed 50px Bottom Ad Container (320x50 Banner Slot) -->
+    <aside id="bottomAdContainer" class="bottom-ad-container" aria-label="Banner Advertisement Container">
+      <!-- AD_SLOT_HERE: Insert Google AdSense / AdMob Web Banner (320x50) code inside this container -->
+      <div class="bottom-ad-slot-inner" id="bottomAdSlot320x50">
+        <span class="bottom-ad-tag">AD · 320×50</span>
+        <span class="bottom-ad-placeholder-text" data-i18n="adBannerLabel">Ad Space 320×50</span>
       </div>
     </aside>
   </div>
 
+  <!-- Toast Banner -->
+  <div id="toastBanner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+
+  <!-- ==================== MODALS & BOTTOM SHEETS ==================== -->
+  <div id="modalBackdrop" class="modal-backdrop hidden"></div>
+
+  <!-- Project History & Subject Folders Sheet -->
+  <div id="projectHistoryModal" class="sheet-modal hidden" role="dialog" aria-modal="true">
+    <div class="sheet-header">
+      <div>
+        <div class="sheet-title-row">
+          <h2 class="card-title" data-i18n="projectHistoryTitle">Project History</h2>
+          <span class="mono-pill" id="sheetProjectCount">0</span>
+        </div>
+        <p class="subtext-xs" data-i18n="projectHistorySub">Saved manuscripts, folders, audio & subtitles</p>
+      </div>
+      <button type="button" class="icon-close-btn" data-close-modal="projectHistoryModal">✕</button>
+    </div>
+    <div class="folders-bar" id="foldersBar"></div>
+    <div id="selectedFolderBar" class="selected-folder-strip hidden"></div>
+    <input type="search" id="projectSearchInput" class="studio-input" placeholder="Search saved manuscripts..." />
+    <div id="projectHistoryList" class="sheet-scroll-list"></div>
+  </div>
+
+  <!-- Folder Create / Rename Dialog -->
+  <div id="folderEditorModal" class="center-modal hidden" role="dialog" aria-modal="true">
+    <h3 class="card-title" id="folderEditorTitle" data-i18n="folderNewTitle">Create Subject Folder</h3>
+    <div class="setting-block">
+      <label class="label-sm" for="folderNameInput" data-i18n="folderNameLabel">Folder Name</label>
+      <input type="text" id="folderNameInput" class="studio-input" />
+    </div>
+    <div class="setting-block">
+      <span class="label-sm" data-i18n="folderColorLabel">Folder Color</span>
+      <div class="color-swatches-row" id="folderColorSwatches"></div>
+    </div>
+    <div class="modal-footer-btns">
+      <button type="button" class="outlined-btn" data-close-modal="folderEditorModal" data-i18n="cancelDialog">Cancel</button>
+      <button type="button" class="hero-btn hero-btn-primary" id="btnSaveFolder" data-i18n="confirmSave">Save</button>
+    </div>
+  </div>
+
+  <!-- Move Project To Folder Dialog -->
+  <div id="moveFolderModal" class="center-modal hidden" role="dialog" aria-modal="true">
+    <h3 class="card-title" data-i18n="moveFolderTitle">Move Project to Folder</h3>
+    <p class="subtext-xs" id="moveProjectTitlePreview"></p>
+    <div id="moveFolderTargetsList" class="sheet-scroll-list"></div>
+    <div class="modal-footer-btns">
+      <button type="button" class="outlined-btn" id="btnMoveCreateNewFolder">+ <span data-i18n="folderNew">New Folder</span></button>
+      <button type="button" class="outlined-btn" data-close-modal="moveFolderModal" data-i18n="closeBtn">Close</button>
+    </div>
+  </div>
+
+  <!-- Sample Presets Modal -->
+  <div id="presetsModal" class="sheet-modal hidden" role="dialog" aria-modal="true">
+    <div class="sheet-header">
+      <h2 class="card-title" data-i18n="presetsTitle">Sample Presets</h2>
+      <button type="button" class="icon-close-btn" data-close-modal="presetsModal">✕</button>
+    </div>
+    <div id="presetsList" class="sheet-scroll-list"></div>
+  </div>
+
+  <!-- Architecture Guide Modal -->
+  <div id="guideModal" class="sheet-modal hidden" role="dialog" aria-modal="true">
+    <div class="sheet-header">
+      <h2 class="card-title" data-i18n="guideTitle">Studio Architecture Guide</h2>
+      <button type="button" class="icon-close-btn" data-close-modal="guideModal">✕</button>
+    </div>
+    <div class="sheet-scroll-list" id="guideContentList"></div>
+  </div>
+
+  <!-- Voice Picker Modal -->
+  <div id="voicePickerModal" class="sheet-modal hidden" role="dialog" aria-modal="true">
+    <div class="sheet-header">
+      <h2 class="card-title" id="voicePickerTitle">Select Voice</h2>
+      <button type="button" class="icon-close-btn" data-close-modal="voicePickerModal">✕</button>
+    </div>
+    <div id="voicePickerList" class="sheet-scroll-list"></div>
+  </div>
+
+  <!-- Sleep Timer Modal -->
+  <div id="sleepTimerModal" class="sheet-modal hidden" role="dialog" aria-modal="true">
+    <div class="sheet-header">
+      <div>
+        <h2 class="card-title" data-i18n="sleepSheetTitle">Sleep Timer</h2>
+        <p class="subtext-xs" data-i18n="sleepSheetSub">Gradually fades volume over final 10s before pausing</p>
+      </div>
+      <button type="button" class="icon-close-btn" data-close-modal="sleepTimerModal">✕</button>
+    </div>
+    <div class="status-strip status-strip-online hidden" id="sleepActiveBanner">
+      <div>
+        <strong id="sleepActiveStatusTitle">Sleep timer active</strong>
+        <div class="subtext-xs hidden" id="sleepFadingSub" data-i18n="sleepFading">Fading out volume...</div>
+      </div>
+      <span class="mono-text metric-val" id="sleepModalCountdown">00:00</span>
+    </div>
+    <div class="selector-grid-2" id="sleepPresetButtons">
+      <button type="button" class="select-card center-card" data-sleep-min="15"><strong>15 min</strong></button>
+      <button type="button" class="select-card center-card" data-sleep-min="30"><strong>30 min</strong></button>
+      <button type="button" class="select-card center-card" data-sleep-min="45"><strong>45 min</strong></button>
+      <button type="button" class="select-card center-card" data-sleep-min="60"><strong>60 min</strong></button>
+    </div>
+    <button type="button" class="select-card full-width" id="btnSleepEndOfTrack">
+      <strong data-i18n="sleepEndOfTrack">At end of current track</strong>
+    </button>
+    <button type="button" class="outlined-btn danger full-width hidden" id="btnCancelSleepTimer" data-i18n="sleepCancel">Cancel Sleep Timer</button>
+  </div>
+
+  <!-- Save Filename Modal (Audio & SRT) -->
+  <div id="saveFileModal" class="center-modal hidden" role="dialog" aria-modal="true">
+    <h3 class="card-title" id="saveFileModalTitle">Save Audio File</h3>
+    <div class="setting-block">
+      <label class="label-sm" for="saveFilenameInput" data-i18n="saveFilenameLabel">File Name</label>
+      <input type="text" id="saveFilenameInput" class="studio-input mono-text" />
+    </div>
+    <div class="modal-footer-btns">
+      <button type="button" class="outlined-btn" data-close-modal="saveFileModal" data-i18n="cancelDialog">Cancel</button>
+      <button type="button" class="hero-btn hero-btn-primary" id="btnConfirmSaveFile" data-i18n="confirmSave">Download File</button>
+    </div>
+  </div>
+
+  <script src="./engine.js"></script>
+  <script src="./storage.js"></script>
+  <script src="./audio.js"></script>
+  <script src="./i18n.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
