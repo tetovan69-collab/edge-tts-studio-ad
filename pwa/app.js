@@ -94,8 +94,8 @@
     toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
   }
 
-  // -------------------- Remote Kill Switch (config.json) --------------------
-  function activateRemoteKillSwitch(message) {
+  // -------------------- Remote Kill Switch (/api/status + config.json) --------------------
+  function activateRemoteKillSwitch(message, link) {
     appState.isRemoteDisabled = true;
 
     if (appState.abortController) {
@@ -132,6 +132,18 @@
       msgEl.textContent = cleanMsg;
     }
 
+    const linkEl = $('remoteKillLink');
+    if (linkEl) {
+      const cleanLink = typeof link === 'string' ? link.trim() : '';
+      if (/^https?:\/\//i.test(cleanLink)) {
+        linkEl.href = cleanLink;
+        linkEl.classList.remove('hidden');
+      } else {
+        linkEl.removeAttribute('href');
+        linkEl.classList.add('hidden');
+      }
+    }
+
     const overlay = $('remoteKillOverlay');
     if (overlay) {
       overlay.classList.remove('hidden');
@@ -145,6 +157,12 @@
     const overlay = $('remoteKillOverlay');
     if (overlay) overlay.classList.add('hidden');
 
+    const linkEl = $('remoteKillLink');
+    if (linkEl) {
+      linkEl.removeAttribute('href');
+      linkEl.classList.add('hidden');
+    }
+
     const shell = $('appShell');
     if (shell) {
       shell.classList.remove('hidden');
@@ -156,9 +174,9 @@
     }
   }
 
-  async function checkRemoteConfigStatus() {
+  async function fetchNoCacheJson(url) {
     try {
-      const response = await fetch(`./config.json?_=${Date.now()}`, {
+      const response = await fetch(url, {
         method: 'GET',
         cache: 'no-store',
         headers: {
@@ -166,12 +184,31 @@
           Pragma: 'no-cache'
         }
       });
-      if (!response.ok) return !appState.isRemoteDisabled;
-      const data = await response.json();
-      if (data && data.enabled === false) {
-        activateRemoteKillSwitch(data.message);
+      if (!response.ok) return null;
+      return await response.json();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function checkRemoteConfigStatus() {
+    try {
+      const bust = Date.now();
+      const [statusData, configData] = await Promise.all([
+        fetchNoCacheJson(`./api/status?_=${bust}`),
+        fetchNoCacheJson(`./config.json?_=${bust}`)
+      ]);
+
+      if (statusData && statusData.maintenance === true) {
+        activateRemoteKillSwitch(statusData.message, statusData.link);
         return false;
       }
+
+      if (configData && (configData.enabled === false || configData.maintenance === true)) {
+        activateRemoteKillSwitch(configData.message, configData.link);
+        return false;
+      }
+
       if (appState.isRemoteDisabled) {
         deactivateRemoteKillSwitch();
       }

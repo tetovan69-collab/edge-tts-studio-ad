@@ -1451,9 +1451,18 @@ button, input, textarea, select { font-family: inherit; }
   line-height: 1.65;
   color: var(--text-muted);
 }
-.remote-kill-retry-btn {
+.remote-kill-actions {
   margin-top: 6px;
-  min-width: 180px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+.remote-kill-retry-btn,
+.remote-kill-link-btn {
+  min-width: 160px;
   min-height: 44px;
+  text-decoration: none;
 }
 
