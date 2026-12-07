@@ -21,7 +21,7 @@
     concurrency: 2,
     maxRetries: 3,
     autoVoiceFallback: true,
-    tipsBannerExpanded: true,
+    tipsBannerExpanded: false,
     autoTashkeelBeforeTts: false,
     autoSilenceRemoverEnabled: false,
     maxSilenceMs: 300,

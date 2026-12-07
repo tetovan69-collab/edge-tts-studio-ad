@@ -220,7 +220,17 @@
       proUnlockPerk2: 'Podcast Boost Pro Mastering (YouTube & TikTok)',
       proUnlockCta: 'Unlock Free for 2 Hours',
       proUnlockToast: 'Pro features unlocked for 2 hours!',
-      proExpiredToast: '2-hour Pro unlock expired. Unlock free again anytime.'
+      proExpiredToast: '2-hour Pro unlock expired. Unlock free again anytime.',
+      voicesQuickSub: 'Choose the primary Arabic and English neural voices',
+      accSpeedTitle: 'Speech Speed, Engine & Mode',
+      accSpeedSub: 'Rate slider, synthesis tier & medical/bilingual processing',
+      accSfxTitle: 'Transition Sound Effects (SFX)',
+      accSfxSub: 'Inline audio cues & custom uploaded sound effects',
+      accBgmTitle: 'Background Music (BGM)',
+      accBgmSub: 'Looping ambient music track & mix volume',
+      accMasteringTitle: 'Mastering, Silence Trim & Resilience',
+      accMasteringSub: 'Broadcast EQ, Podcast Boost PRO, pause trim & retry controls',
+      presetsSupportHeading: 'Sample Presets, Tips & Support'
     },
     ar: {
       appName: 'استوديو Edge TTS',
@@ -436,7 +446,17 @@
       proUnlockPerk2: 'الماسترينج المتقدم Podcast Boost (لليوتيوب وتيك توك)',
       proUnlockCta: 'فتح مجاناً لمدة ساعتين',
       proUnlockToast: 'تم تفعيل المميزات الاحترافية مجاناً لمدة ساعتين!',
-      proExpiredToast: 'انتهت مدة التفعيل المجاني (ساعتان). يمكنك إعادة الفتح في أي وقت.'
+      proExpiredToast: 'انتهت مدة التفعيل المجاني (ساعتان). يمكنك إعادة الفتح في أي وقت.',
+      voicesQuickSub: 'اختر الصوت العصبي الأساسي للغة العربية والإنجليزية',
+      accSpeedTitle: 'سرعة الإلقاء والمحرك ونمط المعالجة',
+      accSpeedSub: 'شريط السرعة، أولوية المحرك، والوضع الطبي أو ثنائي اللغة',
+      accSfxTitle: 'المؤثرات الصوتية الانتقالية (SFX)',
+      accSfxSub: 'إدراج مؤثرات داخل النص أو رفع مؤثر صوتي مخصص',
+      accBgmTitle: 'موسيقى الخلفية (BGM)',
+      accBgmSub: 'إضافة موسيقى هادئة متكررة والتحكم في مستوى صوتها',
+      accMasteringTitle: 'الماسترينج المتقدم، قص الصمت والمرونة',
+      accMasteringSub: 'معالجة البث، تعزيز البودكاست PRO، وتقليل الفراغات وإعادة المحاولة',
+      presetsSupportHeading: 'النماذج الجاهزة والدعم والتواصل'
     }
   };
 

@@ -359,6 +359,23 @@
       $('customSfxNameLabel').classList.add('hidden');
       $('btnClearCustomSfx').classList.add('hidden');
     }
+    if ($('accSpeedSummaryPill')) {
+      $('accSpeedSummaryPill').textContent = `${p.ratePercent >= 0 ? '+' : ''}${p.ratePercent}%`;
+    }
+    if ($('accSfxSummaryPill')) {
+      $('accSfxSummaryPill').textContent = p.customSfxName && appState.customSfxBlob ? '★ SFX' : 'SFX';
+    }
+    if ($('accBgmSummaryPill')) {
+      $('accBgmSummaryPill').textContent =
+        p.bgmTrackName && appState.bgmBlob ? `♪ ${p.bgmVolumePercent}%` : `${p.bgmVolumePercent}%`;
+    }
+    if ($('accMasteringSummaryPill')) {
+      $('accMasteringSummaryPill').textContent = p.studioMasteringEnabled
+        ? p.masteringLevel === 'podcast_boost'
+          ? 'BOOST'
+          : 'EQ'
+        : 'OFF';
+    }
     updateProUnlockUi();
   }
 
@@ -1919,6 +1936,18 @@
     $('btnPickArabicVoice').addEventListener('click', () => openVoicePickerModal('ar'));
     $('btnPickEnglishVoice').addEventListener('click', () => openVoicePickerModal('en'));
     $('rateSlider').addEventListener('input', (e) => updatePrefs({ ratePercent: parseInt(e.target.value, 10) }));
+
+    document.querySelectorAll('[data-accordion-target]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-accordion-target');
+        const body = targetId ? $(targetId) : null;
+        if (!body) return;
+        const nowHidden = body.classList.toggle('hidden');
+        btn.setAttribute('aria-expanded', nowHidden ? 'false' : 'true');
+        const chev = btn.querySelector('.chevron-icon');
+        if (chev) chev.classList.toggle('rotated', !nowHidden);
+      });
+    });
 
     $('btnToggleResilience').addEventListener('click', () => {
       const hidden = $('resilienceBody').classList.toggle('hidden');
